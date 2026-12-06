@@ -1,0 +1,19 @@
+tools:
+  - class_name: hopsearch_rl.verl_ext.search_tool.HopSearchTool
+    config:
+      retrieval_service_url: http://127.0.0.1:8000/retrieve
+      topk: 3
+      timeout: 15.0
+    tool_schema:
+      type: function
+      function:
+        name: search
+        description: "Query the knowledge corpus to retrieve top-K relevant passages for multi-hop reasoning."
+        parameters:
+          type: object
+          properties:
+            query:
+              type: string
+              description: "Concise entity-focused search query for the current reasoning hop."
+          required:
+            - query
