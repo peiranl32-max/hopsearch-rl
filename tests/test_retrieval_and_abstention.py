@@ -48,7 +48,7 @@ def test_http_sandbox_and_verl_search_tool_session_isolation() -> None:
 
             await tool.release("traj_answerable")
             await tool.release("traj_abstain")
-            return resp_a.text, resp_b.text
+            return resp_a, resp_b
 
         obs_a, obs_b = asyncio.run(_run_sessions())
         assert "Title: Halcyon IR" in obs_a

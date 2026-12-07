@@ -69,5 +69,12 @@ class MultiHopExample:
                 "num_hops": self.num_hops,
                 "question_type": self.question_type,
                 "split": self.split,
+                "tools_kwargs": {
+                    "search": {
+                        "create_kwargs": {
+                            "withheld_titles": list(self.withheld_titles),
+                        }
+                    }
+                },
             },
         }

@@ -11,13 +11,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/autodl_env.sh"
 
-if [ -f "/etc/network_turbo" ]; then
-  echo "[Setup] Enabling AutoDL network_turbo..."
-  source /etc/network_turbo || true
-fi
+# Ensure no broken proxy blocks domestic mirrors (e.g. hf-mirror / tuna)
+unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
 
-echo "[Setup 1/4] Installing hopsearch-rl (--no-deps preserves container PyTorch/SGLang/verl)..."
-pip install -e "${PROJECT_ROOT}" --no-deps
+echo "[Setup 1/4] Installing hopsearch-rl (--no-build-isolation --no-deps preserves container PyTorch/SGLang/verl)..."
+pip install --no-build-isolation --no-deps -e "${PROJECT_ROOT}"
 python3 -c "import datasets, pyarrow, fastapi, uvicorn, huggingface_hub" 2>/dev/null || \
   pip install datasets pyarrow fastapi uvicorn huggingface_hub -i https://pypi.tuna.tsinghua.edu.cn/simple
 

@@ -106,3 +106,20 @@ def test_parse_openai_chat_messages_trajectory() -> None:
     assert parsed.num_search_turns == 1
     assert parsed.is_abstention is True
     assert parsed.final_answer == ABSTAIN_TOKEN
+
+
+def test_parse_sglang_qwen_decoded_tool_call_trajectory() -> None:
+    sglang_decoded = (
+        "<think>Find the architect of Project Helios 2021.</think>\n"
+        '<tool_call>\n{"name": "search", "arguments": {"query": "Project Helios 2021"}}\n</tool_call>\n'
+        "user\n"
+        "<tool_response>\n<information>\n[Doc 1] Title: Project Helios ( Atmospheric Array )\nArchitect Dr. Mira Vance.\n</information>\n</tool_response>\n"
+        "assistant\n"
+        "<think>Now answer.</think>\n"
+        "<answer>Dr. Mira Vance</answer>"
+    )
+    parsed = parse_interleaved_trajectory(sglang_decoded)
+    assert parsed.is_valid is True
+    assert parsed.num_search_turns == 1
+    assert parsed.search_queries == ("Project Helios 2021",)
+    assert parsed.final_answer == "Dr. Mira Vance"

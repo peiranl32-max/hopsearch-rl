@@ -1,8 +1,9 @@
-"""Asynchronous SearchTool plugin for `verl` (`sglang_multiturn` / `AgentLoop`).
+"""Asynchronous SearchTool plugin for `verl` 0.5.x (`sglang` multi-turn rollout).
 
-Inherits from `verl.tools.base_tool.BaseTool` when `verl` is installed on cloud GPUs,
-with a clean standalone base fallback so local offline unit tests can exercise session
-creation, per-sample `withheld_titles` isolation, HTTP retrieval, and cleanup without GPUs.
+Matches `verl.tools.base_tool.BaseTool` exact contract:
+- `async def create(self, instance_id: Optional[str] = None, **kwargs) -> str`
+- `async def execute(self, instance_id: str, parameters: dict[str, Any], **kwargs) -> tuple[str, float, dict]`
+- `async def release(self, instance_id: str, **kwargs) -> None`
 """
 
 from __future__ import annotations
@@ -10,18 +11,11 @@ from __future__ import annotations
 import json
 from typing import Any
 import urllib.request
+import uuid
 
 try:
     from verl.tools.base_tool import BaseTool  # type: ignore[import-not-found]
-    from verl.tools.schemas import OpenAIFunctionToolSchema, ToolResponse  # type: ignore[import-not-found]
 except ImportError:
-    class ToolResponse:  # type: ignore[no-redef]
-        def __init__(self, text: str) -> None:
-            self.text = text
-
-    class OpenAIFunctionToolSchema:  # type: ignore[no-redef]
-        pass
-
     class BaseTool:  # type: ignore[no-redef]
         def __init__(self, config: dict[str, Any], tool_schema: Any = None) -> None:
             self.config = config
@@ -38,14 +32,17 @@ class HopSearchTool(BaseTool):
         self.timeout_s: float = float(config.get("timeout", 15.0))
         self._sessions: dict[str, dict[str, Any]] = {}
 
-    async def create(self, instance_id: str, **kwargs: Any) -> None:
-        """Initialize isolated trajectory state, capturing `withheld_titles` for abstention cases."""
+    async def create(self, instance_id: str | None = None, **kwargs: Any) -> str:
+        """Initialize isolated trajectory state and return `instance_id` string."""
+        if instance_id is None:
+            instance_id = str(uuid.uuid4())
         create_kwargs = kwargs.get("create_kwargs", kwargs)
         withheld = list(create_kwargs.get("withheld_titles", []))
         self._sessions[instance_id] = {
             "withheld_titles": withheld,
             "queries": [],
         }
+        return instance_id
 
     def _sync_http_retrieve(self, query: str, withheld_titles: list[str]) -> str:
         payload = json.dumps(
@@ -69,22 +66,27 @@ class HopSearchTool(BaseTool):
     async def execute(
         self,
         instance_id: str,
-        parameters: dict[str, Any],
+        parameters: dict[str, Any] | str,
         **kwargs: Any,
-    ) -> tuple[Any, float, dict[str, Any]]:
-        """Execute a single search step from the LLM policy and return `(ToolResponse, step_reward, metrics)`."""
+    ) -> tuple[str, float, dict[str, Any]]:
+        """Execute search query and return `(response_str, step_reward, metrics)`."""
         session = self._sessions.setdefault(instance_id, {"withheld_titles": [], "queries": []})
-        query = str(parameters.get("query", "")).strip()
+        if isinstance(parameters, str):
+            try:
+                parameters = json.loads(parameters)
+            except json.JSONDecodeError:
+                parameters = {"query": parameters}
+
+        query = str(parameters.get("query", "")).strip() if isinstance(parameters, dict) else ""
         if not query:
-            return ToolResponse(text="<information>Error: empty search query.</information>"), 0.0, {"empty_query": 1}
+            return "<information>Error: empty search query.</information>", 0.0, {"empty_query": 1}
 
         session["queries"].append(query)
         try:
             obs_text = self._sync_http_retrieve(query, session["withheld_titles"])
-            return ToolResponse(text=obs_text), 0.0, {"search_ok": 1}
+            return obs_text, 0.0, {"search_ok": 1}
         except Exception as exc:  # noqa: BLE001
-            err_obs = f"<information>Search service error: {type(exc).__name__}</information>"
-            return ToolResponse(text=err_obs), 0.0, {"search_error": 1}
+            return f"<information>Search service error: {type(exc).__name__}</information>", 0.0, {"search_error": 1}
 
     async def release(self, instance_id: str, **kwargs: Any) -> None:
         self._sessions.pop(instance_id, None)

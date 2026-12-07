@@ -23,12 +23,12 @@ ABSTAIN_TOKEN = "INSUFFICIENT_EVIDENCE"
 
 SYSTEM_PROMPT = (
     "You are a rigorous multi-hop research agent. Answer complex questions by reasoning step-by-step "
-    "and querying the search tool when external facts are needed.\n\n"
+    "and calling the `search` tool whenever external facts are needed.\n\n"
     "Protocol rules:\n"
-    "1. Every assistant turn MUST start with `<think>...</think>`.\n"
-    "2. Following `</think>`, output EXACTLY ONE action block:\n"
-    "   - `<search>your concise search query</search>` to retrieve top passages, OR\n"
-    "   - `<answer>concise final answer</answer>` once evidence is sufficient.\n"
+    "1. Every assistant turn MUST start with `<think>...</think>` explaining your reasoning.\n"
+    "2. After `</think>`, do EXACTLY ONE of the following:\n"
+    "   - Call the `search` tool with a concise entity-focused `query` to retrieve passages, OR\n"
+    "   - Output `<answer>concise final answer</answer>` once evidence is sufficient.\n"
     f"3. If after searching, critical evidence is missing from the corpus and the question cannot be "
     f"verified, output `<answer>{ABSTAIN_TOKEN}</answer>`. Never fabricate unverified facts."
 )
@@ -99,6 +99,44 @@ def _has_nested_tags(inner_text: str) -> bool:
     return bool(_ANY_TAG_RE.search(inner_text))
 
 
+def _normalize_sglang_tool_tags(raw_text: str) -> str:
+    """Normalize SGLang/Qwen2.5 native `<tool_call>` & `<tool_response>` blocks into canonical tags."""
+    if "<tool_call>" not in raw_text and "<tool_response>" not in raw_text and "<|im_" not in raw_text:
+        return raw_text
+
+    text = re.sub(r"<\|im_start\|>(?:user|assistant|tool|system)\s*", "", raw_text)
+    text = text.replace("<|im_end|>", "").replace("<|endoftext|>", "")
+    # Strip bare role headers left when tokenizer.decode(..., skip_special_tokens=True) removes <|im_start|>/<|im_end|>
+    text = re.sub(r"(?:^|\n)\s*user\s*\n\s*(?=<tool_response>)", "\n", text)
+    text = re.sub(r"(?<=</tool_response>)\s*\n\s*assistant\s*(?:\n|$)", "\n", text)
+
+    def _replace_tool_resp(m: re.Match[str]) -> str:
+        inner = m.group(1).strip()
+        if inner.startswith("<information>") and inner.endswith("</information>"):
+            return inner
+        return f"<information>{inner}</information>"
+
+    text = re.sub(r"<tool_response>(.*?)</tool_response>", _replace_tool_resp, text, flags=re.DOTALL)
+
+    def _replace_tool_call(m: re.Match[str]) -> str:
+        payload_str = m.group(1).strip()
+        try:
+            obj = json.loads(payload_str)
+            if obj.get("name") == "search":
+                args = obj.get("arguments", {})
+                if isinstance(args, str):
+                    args = json.loads(args)
+                q = str(args.get("query", "")).strip()
+                if q:
+                    return f"<search>{q}</search>"
+        except Exception:  # noqa: BLE001
+            pass
+        return m.group(0)
+
+    text = re.sub(r"<tool_call>(.*?)</tool_call>", _replace_tool_call, text, flags=re.DOTALL)
+    return text
+
+
 def parse_interleaved_trajectory(response_text: str, max_search_turns: int = 5) -> ParsedTrajectory:
     """Strictly parse a tag-interleaved multi-turn completion string.
 
@@ -112,6 +150,8 @@ def parse_interleaved_trajectory(response_text: str, max_search_turns: int = 5) 
     """
     if not response_text or not response_text.strip():
         return ParsedTrajectory(is_valid=False, error_reason="empty_response")
+
+    response_text = _normalize_sglang_tool_tags(response_text)
 
     parts = _TURN_SPLIT_RE.split(response_text)
     steps: list[AgentStep] = []
