@@ -60,7 +60,7 @@ bash scripts/cloud_eval_all_baselines.sh
 ```
 它会自动：
 1. 把 `verl` 的分布式权重合并成标准 HuggingFace 模型；
-2. 依次对比 **原模型单轮 RAG**、**固定 3 路改写工作流 RAG（对标 EchoMind）**、**原模型多轮 Prompt**、**GRPO 模型**、**DAPO 模型** 在 **HotpotQA (ID)** 和 **2WikiMultihopQA (零样本 OOD)** 上的全部指标；
+2. 依次对比 **原模型单轮 RAG**、**固定 3 路改写工作流 RAG**、**原模型多轮 Prompt**、**GRPO 模型**、**DAPO 模型** 在 **HotpotQA (ID)** 和 **2WikiMultihopQA (零样本 OOD)** 上的全部指标；
 3. 在 `/root/autodl-tmp/hopsearch_workspace/eval_reports/final_resume_report.md` 生成最终 Markdown 总表！
 
 把 `eval_reports` 文件夹下载回本地电脑后，**记得在 AutoDL 控制台点击「关机」停止计费**！

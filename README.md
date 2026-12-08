@@ -53,6 +53,12 @@ $$R(\tau) = \begin{cases} -1.0, & \text{协议格式非法 / 嵌套标签 / 超�
 1. **两阶段策略涌现**：Step 0 $\rightarrow$ 20 阶段，门控步数惩罚避免了搜索坍缩，ID `EM` 翻升 **3.8×**、零样本 OOD `EM` 翻升 **4.3×**；Step 20 $\rightarrow$ 60 阶段，在维持高准确率的同时，平均检索轮数自动精简 **16.5%**，重复冗余查询率暴降 **92%**（`0.090` $\rightarrow$ `0.007`）。
 2. **协议合法率**：从零训练基线的 `45.0%`（ID）/ `33.3%`（OOD）稳定收敛至 **`100.0%`**。
 
+### 实验可视化曲线
+
+![Training Dynamics](docs/assets/training_dynamics.png)
+
+![Benchmark Comparison](docs/assets/benchmark_comparison.png)
+
 ---
 
 ## 目录结构

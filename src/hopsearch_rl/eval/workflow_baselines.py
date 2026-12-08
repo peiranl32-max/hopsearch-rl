@@ -1,9 +1,9 @@
-"""Apples-to-apples comparison between Fixed Workflow RAG (`EchoMind` paradigm) and Multi-turn Agentic RL.
+"""Apples-to-apples comparison between Fixed Workflow RAG (static upfront rewrite) and Multi-turn Agentic RL.
 
 Implements 3 baseline execution paradigms over the exact same Retrieval Sandbox & evaluation splits:
 1. `no_retrieval_cot`: Direct single-turn CoT (`0` retrieval calls).
 2. `single_turn_rag`: Retrieve top-K once using raw question -> generate `<think>...<answer>...` (`1` call).
-3. `fixed_rewrite_rag` (EchoMind-style static workflow): Upfront LLM query expansion into `M=3` subqueries
+3. `fixed_rewrite_rag` (static multi-query workflow): Upfront LLM query expansion into `M=3` subqueries
    -> parallel retrieval -> MD5/title deduplication -> single-pass answer generation (`3` calls always).
    *Key structural limitation*: Cannot discover unseen bridge entities (Hop-2 depends on reading Hop-1!).
 4. `multiturn_agent`: Closed-loop sequential policy (`<think>` -> `<search>` -> `<information>` -> repeat
@@ -67,7 +67,7 @@ def run_fixed_rewrite_workflow_rag(
     rewrite_fn: Callable[[str], list[str]] | None = None,
     topk_per_query: int = 2,
 ) -> TrajectoryEvalRecord:
-    """EchoMind-style upfront 3-subquery rewrite -> parallel retrieve -> deduplicate -> answer."""
+    """Static upfront 3-subquery rewrite -> parallel retrieve -> deduplicate -> answer."""
     if rewrite_fn is not None:
         subqueries = rewrite_fn(example.question)[:3]
     else:

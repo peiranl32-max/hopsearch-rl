@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **B0: Direct CoT** | 无检索基线 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 极低 | `0.0 / 0.0` | N/A |
 | **B1: Single-turn RAG** | 静态单轮检索 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 记录实测值 | `1.0 / 1.0` | `0.0%` |
-| **B2: Fixed 3-Query Workflow RAG** | 静态多查询改写（对标 EchoMind） | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 记录实测值 | `3.0 / 3.0`（固定开销） | `0.0%`（无闭环纠错） |
+| **B2: Fixed 3-Query Workflow RAG** | 静态多查询改写工作流 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 记录实测值 | `3.0 / 3.0`（固定开销） | `0.0%`（无闭环纠错） |
 | **B3: Prompted Multi-turn Agent** | 零训练多轮交互 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 记录实测值 | 记录实测值 | 较低（易重复搜原词） |
 | **R1: Multi-turn RL (Naive Step Penalty)** | 奖励消融组 | GRPO (`naive_step_penalty`) | 退化（坍缩风险） | 退化 | 低 | 迅速跌向 `0` | 低 |
 | **R2: Multi-turn RL (Proposed Gated)** | 主实验组 | **GRPO (`gated_anti_hacking`)** | **显著提升** | **显著提升** | **高** | **按需分化 (`~1.1 / ~2.3`)** | **显著提升** |
@@ -22,7 +22,7 @@
 
 ---
 
-## 二、 为什么静态多路改写 RAG（`EchoMind` 范式）解决不了桥接多跳题？
+## 二、 为什么静态多路改写 RAG 解决不了桥接多跳题？
 
 以本项目内置测试题为例：
 > *"At which institution did the chief instrument architect of the 2021 Project Helios atmospheric lidar array earn her doctorate?"*
