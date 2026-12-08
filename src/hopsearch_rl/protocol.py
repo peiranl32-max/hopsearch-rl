@@ -35,11 +35,15 @@ SYSTEM_PROMPT = (
 
 # Regex patterns for strict protocol validation
 _TURN_SPLIT_RE = re.compile(r"(<information>.*?</information>)", flags=re.DOTALL)
-_STRICT_STEP_RE = re.compile(
-    r"^\s*<think>(?P<think>.*?)</think>\s*"
-    r"(?:(?P<search_tag><search>(?P<search>.*?)</search>)|(?P<answer_tag><answer>(?P<answer>.*?)</answer>))\s*$",
+_STRICT_SEARCH_CHUNK_RE = re.compile(
+    r"^\s*<think>(?P<think>.*?)</think>\s*(?P<searches>(?:<search>.*?</search>\s*)+)$",
     flags=re.DOTALL,
 )
+_STRICT_ANSWER_CHUNK_RE = re.compile(
+    r"^\s*<think>(?P<think>.*?)</think>\s*<answer>(?P<answer>.*?)</answer>\s*$",
+    flags=re.DOTALL,
+)
+_SEARCH_ITEM_RE = re.compile(r"<search>(.*?)</search>", flags=re.DOTALL)
 _ANY_TAG_RE = re.compile(r"</?(?:think|search|answer|information)>")
 
 
@@ -137,90 +141,70 @@ def _normalize_sglang_tool_tags(raw_text: str) -> str:
     return text
 
 
+def extract_executed_search_queries(response_text: str) -> tuple[str, ...]:
+    """Extract all search queries from either canonical `<search>` or SGLang `<tool_call>` blocks."""
+    norm = _normalize_sglang_tool_tags(response_text)
+    return tuple(m.group(1).strip() for m in _SEARCH_ITEM_RE.finditer(norm) if m.group(1).strip())
+
+
+def extract_all_observation_texts(response_text: str) -> tuple[str, ...]:
+    """Extract all `<information>...</information>` observation blocks from raw or SGLang text."""
+    norm = _normalize_sglang_tool_tags(response_text)
+    return tuple(m.group(1) for m in _TURN_SPLIT_RE.finditer(norm))
+
+
 def parse_interleaved_trajectory(response_text: str, max_search_turns: int = 5) -> ParsedTrajectory:
     """Strictly parse a tag-interleaved multi-turn completion string.
 
     Rejects:
-    - Missing `<think>` blocks
+    - Missing `<think>` blocks or prose outside protocol tags
     - Empty `<think>`, `<search>`, or `<answer>` payloads
     - Both `<search>` and `<answer>` emitted in the same assistant step
     - Nested/unbalanced protocol tags inside inner text
     - Trailing assistant output after `<answer>...</answer>`
     - Exceeding `max_search_turns` or failing to conclude with `<answer>`
+
+    Always preserves any completed search `steps` / `search_queries` even when `is_valid=False`
+    so downstream diagnostics accurately record `num_searches` and `answerable_zero_search_rate`.
     """
     if not response_text or not response_text.strip():
         return ParsedTrajectory(is_valid=False, error_reason="empty_response")
 
     response_text = _normalize_sglang_tool_tags(response_text)
-
     parts = _TURN_SPLIT_RE.split(response_text)
     steps: list[AgentStep] = []
     queries: list[str] = []
     idx = 0
     turn_idx = 0
 
+    def _fail(reason: str) -> ParsedTrajectory:
+        fallback_queries = tuple(queries) if queries else extract_executed_search_queries(response_text)
+        return ParsedTrajectory(
+            is_valid=False,
+            error_reason=reason,
+            steps=tuple(steps),
+            search_queries=fallback_queries,
+        )
+
     while idx < len(parts):
         assistant_chunk = parts[idx]
         if not assistant_chunk.strip():
-            # Trailing whitespace after final block or empty leading chunk
             if idx == len(parts) - 1:
                 break
-            return ParsedTrajectory(is_valid=False, error_reason="unexpected_observation_without_step")
+            return _fail("unexpected_observation_without_step")
 
-        match = _STRICT_STEP_RE.match(assistant_chunk)
-        if not match:
-            if re.match(r"^\s*<think>.*?</think>\s*<answer>.*?</answer>\s*\S+", assistant_chunk, flags=re.DOTALL):
-                return ParsedTrajectory(is_valid=False, error_reason="trailing_content_after_answer")
-            return ParsedTrajectory(is_valid=False, error_reason=f"malformed_step_at_turn_{turn_idx}")
-
-        think_body = match.group("think").strip()
-        if not think_body or _has_nested_tags(think_body):
-            return ParsedTrajectory(is_valid=False, error_reason=f"invalid_think_at_turn_{turn_idx}")
-
-        if match.group("search_tag") is not None:
-            query = match.group("search").strip()
-            if not query or _has_nested_tags(query):
-                return ParsedTrajectory(is_valid=False, error_reason=f"invalid_search_query_at_turn_{turn_idx}")
-
-            obs_text: str | None = None
-            obs_titles: tuple[str, ...] = ()
-            if idx + 1 < len(parts) and parts[idx + 1].startswith("<information>"):
-                obs_text = parts[idx + 1]
-                obs_titles = extract_titles_from_observation(obs_text)
-                idx += 2
-            else:
-                # Model emitted <search> at the end without receiving environment observation
-                return ParsedTrajectory(is_valid=False, error_reason="unterminated_search_without_answer")
-
-            queries.append(query)
-            if len(queries) > max_search_turns:
-                return ParsedTrajectory(
-                    is_valid=False,
-                    error_reason="exceeded_max_search_turns",
-                    steps=tuple(steps),
-                    search_queries=tuple(queries),
-                )
-
-            steps.append(
-                AgentStep(
-                    turn_index=turn_idx,
-                    think=think_body,
-                    action_type="search",
-                    action_content=query,
-                    observation=obs_text,
-                    retrieved_titles=obs_titles,
-                )
-            )
-            turn_idx += 1
-        else:
-            answer = match.group("answer").strip()
+        ans_match = _STRICT_ANSWER_CHUNK_RE.match(assistant_chunk)
+        if ans_match:
+            think_body = ans_match.group("think").strip()
+            if not think_body or _has_nested_tags(think_body):
+                return _fail(f"invalid_think_at_turn_{turn_idx}")
+            answer = ans_match.group("answer").strip()
             if not answer or _has_nested_tags(answer):
-                return ParsedTrajectory(is_valid=False, error_reason=f"invalid_answer_at_turn_{turn_idx}")
+                return _fail(f"invalid_answer_at_turn_{turn_idx}")
 
-            # Nothing non-whitespace may follow `<answer>...</answer>`
             remaining = "".join(parts[idx + 1 :]).strip()
             if remaining:
-                return ParsedTrajectory(is_valid=False, error_reason="trailing_content_after_answer")
+                return _fail("trailing_content_after_answer")
 
             steps.append(
                 AgentStep(
@@ -240,12 +224,60 @@ def parse_interleaved_trajectory(response_text: str, max_search_turns: int = 5) 
                 terminated_properly=True,
             )
 
-    return ParsedTrajectory(
-        is_valid=False,
-        error_reason="missing_final_answer",
-        steps=tuple(steps),
-        search_queries=tuple(queries),
-    )
+        search_match = _STRICT_SEARCH_CHUNK_RE.match(assistant_chunk)
+        if not search_match:
+            if re.match(r"^\s*<think>.*?</think>\s*<answer>.*?</answer>\s*\S+", assistant_chunk, flags=re.DOTALL):
+                return _fail("trailing_content_after_answer")
+            return _fail(f"malformed_step_at_turn_{turn_idx}")
+
+        think_body = search_match.group("think").strip()
+        if not think_body or _has_nested_tags(think_body):
+            return _fail(f"invalid_think_at_turn_{turn_idx}")
+
+        chunk_queries = [m.group(1).strip() for m in _SEARCH_ITEM_RE.finditer(search_match.group("searches"))]
+        if not chunk_queries or any((not q or _has_nested_tags(q)) for q in chunk_queries):
+            return _fail(f"invalid_search_query_at_turn_{turn_idx}")
+
+        # Collect 1+ contiguous <information> blocks immediately following this assistant turn
+        obs_blocks: list[str] = []
+        scan = idx + 1
+        while scan < len(parts):
+            part = parts[scan]
+            if not part.strip():
+                scan += 1
+                continue
+            if part.startswith("<information>"):
+                obs_blocks.append(part)
+                scan += 1
+            else:
+                break
+
+        if not obs_blocks:
+            # Ensure executed queries aren't counted as answered without observation
+            queries.extend(chunk_queries)
+            return _fail("unterminated_search_without_answer")
+
+        combined_obs = "\n".join(obs_blocks)
+        obs_titles = extract_titles_from_observation(combined_obs)
+        idx = scan
+
+        queries.extend(chunk_queries)
+        if len(queries) > max_search_turns:
+            return _fail("exceeded_max_search_turns")
+
+        steps.append(
+            AgentStep(
+                turn_index=turn_idx,
+                think=think_body,
+                action_type="search",
+                action_content="; ".join(chunk_queries) if len(chunk_queries) > 1 else chunk_queries[0],
+                observation=combined_obs,
+                retrieved_titles=obs_titles,
+            )
+        )
+        turn_idx += 1
+
+    return _fail("missing_final_answer")
 
 
 def parse_chat_messages_trajectory(

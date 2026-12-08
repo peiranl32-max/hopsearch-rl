@@ -25,7 +25,15 @@ from hopsearch_rl.protocol import (
 )
 from hopsearch_rl.rewards.metrics import best_em_and_f1, count_duplicate_queries
 
-RewardMode = Literal["gated_anti_hacking", "pure_em", "naive_step_penalty"]
+RewardMode = Literal[
+    "gated",
+    "gated_anti_hacking",
+    "naive_excess",
+    "naive_all",
+    "naive_step_penalty",
+    "no_step_penalty",
+    "pure_em",
+]
 
 
 @dataclass(frozen=True)
@@ -151,17 +159,26 @@ def compute_trajectory_reward(
             ans_score = cfg.em_weight * em + cfg.f1_weight * f1
 
     dup_pen = cfg.dup_query_penalty * n_dups
+    excess_turns = max(0, n_turns - expected_hops)
 
-    # Mode 2: Naive unconditional step penalty (ablation baseline demonstrating Search Collapse risk)
-    if cfg.mode == "naive_step_penalty":
+    # Step-cost ablation modes (all other reward components kept 100% identical):
+    # - no_step_penalty: 0 step penalty
+    # - naive_all (alias naive_step_penalty): lambda * n_turns unconditionally
+    # - naive_excess: lambda * max(0, n_turns - expected_hops) unconditionally (isolates gating!)
+    # - gated (alias gated_anti_hacking): I[ans_score > threshold] * lambda * max(0, n_turns - expected_hops)
+    if cfg.mode == "no_step_penalty":
+        step_pen = 0.0
+    elif cfg.mode in ("naive_all", "naive_step_penalty"):
         step_pen = cfg.step_penalty * n_turns
-    else:
-        # Mode 3: Proposed Gated Anti-Hacking reward
-        excess_turns = max(0, n_turns - expected_hops)
+    elif cfg.mode == "naive_excess":
+        step_pen = cfg.step_penalty * excess_turns
+    elif cfg.mode in ("gated", "gated_anti_hacking"):
         if ans_score > cfg.step_gate_threshold:
             step_pen = cfg.step_penalty * excess_turns
         else:
             step_pen = 0.0
+    else:
+        raise ValueError(f"Unsupported reward mode: {cfg.mode}")
 
     total = round(ans_score - dup_pen - step_pen, 6)
     total = max(cfg.format_invalid_reward, total)

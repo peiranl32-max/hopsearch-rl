@@ -20,13 +20,16 @@ mkdir -p "${WORK_STORAGE}/hf_cache" \
          "${WORK_STORAGE}/data" \
          "${WORK_STORAGE}/checkpoints" \
          "${WORK_STORAGE}/merged_models" \
-         "${WORK_STORAGE}/eval_reports"
+         "${WORK_STORAGE}/eval_reports" \
+         "${WORK_STORAGE}/ablation_v2"
 
 export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 export HF_HOME="${WORK_STORAGE}/hf_cache"
 export MODELSCOPE_CACHE="${WORK_STORAGE}/hf_cache"
+export WANDB_MODE="${WANDB_MODE:-offline}"
 
-export DATA_DIR="${DATA_DIR:-${WORK_STORAGE}/data/hotpot_2wiki_v1}"
+export FREEZE_BASE_DIR="${FREEZE_BASE_DIR:-${WORK_STORAGE}/data/hotpot_2wiki_v1}"
+export DATA_DIR="${DATA_DIR:-${WORK_STORAGE}/data/hotpot_2wiki_v2}"
 export SMOKE_DATA_DIR="${SMOKE_DATA_DIR:-${WORK_STORAGE}/data/smoke_mock}"
 export BASE_MODEL_ID="${BASE_MODEL_ID:-Qwen/Qwen2.5-3B-Instruct}"
 export LOCAL_BASE_MODEL="${WORK_STORAGE}/models/Qwen2.5-3B-Instruct"

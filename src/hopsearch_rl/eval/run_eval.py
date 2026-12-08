@@ -1,11 +1,11 @@
-"""Unified CLI evaluator: compares Static Workflow RAG vs Multi-turn Agentic RL on ID & OOD splits.
+"""Unified CLI evaluator comparing Direct CoT, Static/Budget RAG Baselines, and Multi-turn Agentic RL.
 
 Usage:
 1. Offline local smoke verification (zero GPU / API needed):
    `python -m hopsearch_rl.eval.run_eval --demo-offline`
 
-2. Cloud GPU evaluation against SGLang / vLLM server (Base / SFT / GRPO / DAPO checkpoints):
-   `python -m hopsearch_rl.eval.run_eval --corpus ./artifacts/hotpot_2wiki_v1/corpus.jsonl --parquet ./artifacts/hotpot_2wiki_v1/test_ood.parquet --api-base http://127.0.0.1:8001/v1 --model Qwen/Qwen2.5-3B-Instruct --paradigm multiturn_agent --output ./outputs/eval_ood_dapo.json`
+2. Unified Cloud GPU evaluation (same command across all paradigms, only change `--paradigm`):
+   `python -m hopsearch_rl.eval.run_eval --corpus ./artifacts/data/corpus.jsonl --parquet ./artifacts/data/val.parquet --api-base http://127.0.0.1:8001/v1 --model /path/to/model --paradigm multiturn_agent --predictions-dir ./outputs/preds --output ./outputs/summary.json`
 """
 
 from __future__ import annotations
@@ -18,8 +18,14 @@ import urllib.request
 
 from hopsearch_rl.data.mock_benchmark import build_mock_corpus_and_examples
 from hopsearch_rl.data.schema import MultiHopExample
-from hopsearch_rl.eval.diagnostics import compute_behavioral_diagnostics
+from hopsearch_rl.eval.diagnostics import (
+    TrajectoryEvalRecord,
+    build_per_sample_eval_row,
+    compute_behavioral_diagnostics,
+)
 from hopsearch_rl.eval.workflow_baselines import (
+    run_budget_matched_rag,
+    run_direct_cot,
     run_fixed_rewrite_workflow_rag,
     run_multiturn_agent_rollout,
     run_single_turn_rag,
@@ -29,13 +35,26 @@ from hopsearch_rl.retrieval.index_engine import BM25Index
 
 
 class OpenAICompatibleGenerator:
-    """Zero-dependency HTTP client for SGLang / vLLM `/v1/chat/completions` endpoints."""
+    """Zero-dependency HTTP client supporting both text prompts and native OpenAI `tools` chat."""
 
     def __init__(self, api_base: str, model: str, api_key: str = "EMPTY", temperature: float = 0.0) -> None:
         self.endpoint = api_base.rstrip("/") + "/chat/completions"
         self.model = model
         self.api_key = api_key
         self.temperature = temperature
+
+    def _post_chat(self, payload: dict[str, Any]) -> dict[str, Any]:
+        req = urllib.request.Request(
+            self.endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=90.0) as resp:
+            return json.loads(resp.read().decode("utf-8"))
 
     def generate(self, system_prompt: str, user_prompt: str, stop: Sequence[str] | None = None) -> str:
         body: dict[str, Any] = {
@@ -49,28 +68,37 @@ class OpenAICompatibleGenerator:
         }
         if stop:
             body["stop"] = list(stop)
+        payload = self._post_chat(body)
+        return str(payload["choices"][0]["message"].get("content") or "")
 
-        req = urllib.request.Request(
-            self.endpoint,
-            data=json.dumps(body).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.api_key}",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=60.0) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-        return str(payload["choices"][0]["message"]["content"])
+    def chat_with_tools(self, messages: Sequence[dict[str, Any]], tools: Sequence[dict[str, Any]]) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "model": self.model,
+            "messages": list(messages),
+            "tools": list(tools),
+            "tool_choice": "auto",
+            "temperature": self.temperature,
+            "max_tokens": 512,
+        }
+        payload = self._post_chat(body)
+        msg = dict(payload["choices"][0]["message"])
+        return {
+            "role": msg.get("role", "assistant"),
+            "content": msg.get("content") or "",
+            **({"tool_calls": msg["tool_calls"]} if msg.get("tool_calls") else {}),
+        }
 
 
 class _OfflineDemoAgent:
-    """Deterministic multi-hop + abstention reference agent for local pipeline smoke check."""
+    """Deterministic multi-hop + abstention reference agent for local pipeline smoke checks."""
 
     def generate(self, system_prompt: str, user_prompt: str, stop: Sequence[str] | None = None) -> str:
-        if "Generate 3 diverse search queries" in system_prompt:
+        if "You have NO search tool in this mode." in user_prompt:
+            return "<think>Cannot verify synthetic entity facts without search.</think><answer>Unknown</answer>"
+
+        if "diverse search queries" in system_prompt:
             q = user_prompt.strip()
-            return f"{q}\n{q} history\n{q} details"
+            return f"1. {q}\n2. {q} history\n- {q} details\n4. {q} background\n5. {q} origin"
 
         if "Retrieved Evidence:" in user_prompt or "Deduplicated Evidence:" in user_prompt:
             if "Tartu Observatory" in user_prompt:
@@ -81,7 +109,6 @@ class _OfflineDemoAgent:
                 return "<think>VeloxDB (2016) < CinderPeak (2019).</think><answer>VeloxDB</answer>"
             return f"<think>Missing hop evidence.</think><answer>{ABSTAIN_TOKEN}</answer>"
 
-        # Multi-turn sequential policy
         if "Trajectory so far:" not in user_prompt:
             if "Project Helios" in user_prompt:
                 return "<think>Find architect of 2021 Project Helios.</think><search>Project Helios 2021 atmospheric lidar</search>"
@@ -94,7 +121,6 @@ class _OfflineDemoAgent:
             if "Cobalt Harbor Terminal" in user_prompt:
                 return "<think>Hop 1: ferry line at Cobalt Harbor.</think><search>Cobalt Harbor Terminal ferry line</search>"
 
-        # Subsequent turns conditioned on previous observations
         if "Dr. Mira Vance" in user_prompt and "Tartu Observatory" not in user_prompt:
             return "<think>Hop 2: query Dr. Mira Vance.</think><search>Dr. Mira Vance doctorate</search>"
         if "Tartu Observatory" in user_prompt:
@@ -148,25 +174,107 @@ def load_examples_from_parquet(parquet_path: Path) -> list[MultiHopExample]:
     return examples
 
 
+def write_per_sample_jsonl(records: Sequence[TrajectoryEvalRecord], output_path: Path) -> int:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8") as f:
+        for rec in records:
+            row = build_per_sample_eval_row(rec)
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return len(records)
+
+
 def format_markdown_summary(results_by_paradigm: dict[str, dict[str, Any]]) -> str:
     header = (
-        "| Paradigm | Ans EM | Ans F1 | Abstain F1 | Avg Turns | 1-Hop / 2-Hop / 3+-Hop Turns | Doc Recall |\n"
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |"
+        "| Paradigm | Strict EM (Overall) | Loose EM (Overall) | Ans Strict EM | Valid Rate | Abstain F1 (Strict/Loose) | Avg Turns | Avg Ret Tokens | Zero-Search (Ans) |\n"
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
     )
     rows = [header]
     for name, d in results_by_paradigm.items():
-        hops = d.get("avg_turns_by_hop", {})
-        h_str = f"{hops.get('1_hop', '-')} / {hops.get('2_hop', '-')} / {hops.get('3plus_hop', '-')}"
+        ci = d.get("overall_strict_em_ci95", {})
+        ci_str = f" [{ci.get('ci95_low', 0):.3f}, {ci.get('ci95_high', 0):.3f}]" if ci else ""
         rows.append(
-            f"| `{name}` | {d['answerable_em']:.2f} | {d['answerable_f1']:.2f} | "
-            f"{d['abstention_f1']:.2f} | {d['avg_search_turns']:.2f} | {h_str} | "
-            f"{d.get('supporting_doc_recall') or 0.0:.2f} |"
+            f"| `{name}` | {d['overall_strict_em']:.4f}{ci_str} | {d['overall_loose_em']:.4f} | "
+            f"{d['answerable_em']:.4f} | {d['format_valid_rate']:.3f} | "
+            f"{d['abstention_f1']:.3f} / {d['abstention_loose_f1']:.3f} | "
+            f"{d['avg_search_turns']:.2f} | {d['avg_retrieved_tokens']:.1f} | "
+            f"{d['answerable_zero_search_rate']:.3f} |"
         )
     return "\n".join(rows)
 
 
+def evaluate_paradigms(
+    examples: Sequence[MultiHopExample],
+    index: BM25Index,
+    llm: Any,
+    paradigms: Sequence[str],
+    *,
+    topk: int = 3,
+    max_doc_chars: int = 1200,
+    max_context_chars: int = 12000,
+    max_turns: int = 5,
+    predictions_dir: Path | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Run requested paradigms under identical retrieval parameters & return summary diagnostics."""
+    summary: dict[str, dict[str, Any]] = {}
+    for p_name in paradigms:
+        if p_name == "direct_cot":
+            recs = [run_direct_cot(ex, llm) for ex in examples]
+            req_search = False
+        elif p_name == "single_turn_rag":
+            recs = [
+                run_single_turn_rag(
+                    ex, index, llm, topk=topk, max_doc_chars=max_doc_chars, max_context_chars=max_context_chars
+                )
+                for ex in examples
+            ]
+            req_search = True
+        elif p_name == "fixed_rewrite_rag":
+            recs = [
+                run_fixed_rewrite_workflow_rag(
+                    ex, index, llm, topk=topk, max_doc_chars=max_doc_chars, max_context_chars=max_context_chars
+                )
+                for ex in examples
+            ]
+            req_search = True
+        elif p_name == "budget_matched_rag":
+            recs = [
+                run_budget_matched_rag(
+                    ex,
+                    index,
+                    llm,
+                    max_queries=max_turns,
+                    topk=topk,
+                    max_doc_chars=max_doc_chars,
+                    max_context_chars=max_context_chars,
+                )
+                for ex in examples
+            ]
+            req_search = True
+        elif p_name == "multiturn_agent":
+            recs = [
+                run_multiturn_agent_rollout(
+                    ex,
+                    index,
+                    llm,
+                    max_turns=max_turns,
+                    topk=topk,
+                    max_doc_chars=max_doc_chars,
+                    max_context_chars=max_context_chars,
+                )
+                for ex in examples
+            ]
+            req_search = True
+        else:
+            raise ValueError(f"Unknown paradigm: {p_name}")
+
+        if predictions_dir is not None:
+            write_per_sample_jsonl(recs, predictions_dir / f"{p_name}.jsonl")
+        summary[p_name] = compute_behavioral_diagnostics(recs, require_search_for_abstention=req_search)
+    return summary
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate Workflow RAG vs Multi-turn Agentic RL.")
+    parser = argparse.ArgumentParser(description="Unified evaluator across RAG baselines and Multi-turn Agentic RL.")
     parser.add_argument("--demo-offline", action="store_true", help="Run deterministic local comparison demo.")
     parser.add_argument("--corpus", type=Path, help="Path to corpus.jsonl")
     parser.add_argument("--parquet", type=Path, help="Path to evaluation .parquet file")
@@ -174,9 +282,14 @@ def main() -> None:
     parser.add_argument("--model", default="Qwen/Qwen2.5-3B-Instruct")
     parser.add_argument(
         "--paradigm",
-        choices=["single_turn_rag", "fixed_rewrite_rag", "multiturn_agent", "all"],
+        choices=["direct_cot", "single_turn_rag", "fixed_rewrite_rag", "budget_matched_rag", "multiturn_agent", "all"],
         default="all",
     )
+    parser.add_argument("--topk", type=int, default=3)
+    parser.add_argument("--max-doc-chars", type=int, default=1200)
+    parser.add_argument("--max-context-chars", type=int, default=12000)
+    parser.add_argument("--max-turns", type=int, default=5)
+    parser.add_argument("--predictions-dir", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
 
@@ -191,23 +304,22 @@ def main() -> None:
         examples = load_examples_from_parquet(args.parquet)
         llm = OpenAICompatibleGenerator(api_base=args.api_base, model=args.model)
 
-    paradigms = (
-        ["single_turn_rag", "fixed_rewrite_rag", "multiturn_agent"]
-        if args.paradigm == "all"
-        else [args.paradigm]
+    all_paradigms = ["direct_cot", "single_turn_rag", "fixed_rewrite_rag", "budget_matched_rag", "multiturn_agent"]
+    paradigms = all_paradigms if args.paradigm == "all" else [args.paradigm]
+
+    summary = evaluate_paradigms(
+        examples,
+        index,
+        llm,
+        paradigms,
+        topk=args.topk,
+        max_doc_chars=args.max_doc_chars,
+        max_context_chars=args.max_context_chars,
+        max_turns=args.max_turns,
+        predictions_dir=args.predictions_dir,
     )
 
-    summary: dict[str, dict[str, Any]] = {}
-    for p_name in paradigms:
-        if p_name == "single_turn_rag":
-            recs = [run_single_turn_rag(ex, index, llm, topk=2) for ex in examples]
-        elif p_name == "fixed_rewrite_rag":
-            recs = [run_fixed_rewrite_workflow_rag(ex, index, llm, topk_per_query=1) for ex in examples]
-        else:
-            recs = [run_multiturn_agent_rollout(ex, index, llm, max_turns=5, topk=1) for ex in examples]
-        summary[p_name] = compute_behavioral_diagnostics(recs)
-
-    print("\n=== HopSearch-RL Paradigm Comparison ===")
+    print("\n=== HopSearch-RL Unified Paradigm Comparison ===")
     print(format_markdown_summary(summary))
 
     if args.output:

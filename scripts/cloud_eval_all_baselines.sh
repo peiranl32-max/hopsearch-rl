@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# One-Click Post-Training Evaluation & Resume Report Generator
-# 1. Merges verl FSDP sharded checkpoints (GRPO / DAPO) to HuggingFace format
-# 2. Serves Base / GRPO / DAPO models sequentially via SGLang on port 8001
-# 3. Evaluates Single-turn RAG, Fixed 3-Query Workflow RAG, and Multi-turn Agent
-#    across both HotpotQA (ID) and 2WikiMultihopQA (Zero-shot OOD)
-# 4. Writes final Markdown & JSON tables to ${WORK_STORAGE}/eval_reports/
+# Unified Post-Training Evaluation & Report Generator
 # ==============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/autodl_env.sh"
 
-REPORT_DIR="${WORK_STORAGE}/eval_reports"
+REPORT_DIR="${WORK_STORAGE}/eval_reports_v2"
 PORT=8001
 mkdir -p "${REPORT_DIR}"
 
@@ -58,7 +53,6 @@ eval_with_sglang() {
     --log-level warning &
   local srv_pid=$!
 
-  # Wait up to 120s for SGLang /v1/models readiness
   for _ in $(seq 1 60); do
     if curl -fsS "http://127.0.0.1:${PORT}/v1/models" >/dev/null 2>&1; then
       break
@@ -73,6 +67,10 @@ eval_with_sglang() {
     --api-base "http://127.0.0.1:${PORT}/v1" \
     --model "${serve_model_path}" \
     --paradigm "${paradigm}" \
+    --topk 3 \
+    --max-doc-chars 1200 \
+    --max-context-chars 12000 \
+    --predictions-dir "${REPORT_DIR}/preds_${tag}_id" \
     --output "${REPORT_DIR}/${tag}_id.json"
 
   echo "[Eval] Running [${tag}] on Zero-Shot OOD (test_ood.parquet)..."
@@ -82,6 +80,10 @@ eval_with_sglang() {
     --api-base "http://127.0.0.1:${PORT}/v1" \
     --model "${serve_model_path}" \
     --paradigm "${paradigm}" \
+    --topk 3 \
+    --max-doc-chars 1200 \
+    --max-context-chars 12000 \
+    --predictions-dir "${REPORT_DIR}/preds_${tag}_ood" \
     --output "${REPORT_DIR}/${tag}_ood.json"
 
   kill "${srv_pid}" 2>/dev/null || true
@@ -89,53 +91,39 @@ eval_with_sglang() {
   sleep 2
 }
 
-# 1. Base Qwen2.5-3B-Instruct across all 3 paradigms (Single-turn, Fixed-Rewrite Workflow, Prompted Multi-turn)
 eval_with_sglang "base_qwen25_3b" "${MODEL_PATH}" "all"
 
-# 2. Merged Multi-turn GRPO model (if trained)
 GRPO_HF="${WORK_STORAGE}/merged_models/qwen25_3b_grpo_gated"
-if merge_latest_verl_ckpt "${WORK_STORAGE}/checkpoints/grpo_gated" "${GRPO_HF}"; then
+if merge_latest_verl_ckpt "${WORK_STORAGE}/checkpoints/grpo_gated_seed42" "${GRPO_HF}"; then
   eval_with_sglang "rl_grpo_gated" "${GRPO_HF}" "multiturn_agent"
 fi
 
-# 3. Merged Multi-turn DAPO model (if trained)
-DAPO_HF="${WORK_STORAGE}/merged_models/qwen25_3b_dapo_gated"
-if merge_latest_verl_ckpt "${WORK_STORAGE}/checkpoints/dapo_gated" "${DAPO_HF}"; then
-  eval_with_sglang "rl_dapo_gated" "${DAPO_HF}" "multiturn_agent"
-fi
-
-# 4. Compile unified Markdown summary table
-SUMMARY_MD="${REPORT_DIR}/final_resume_report.md"
+SUMMARY_MD="${REPORT_DIR}/final_unified_report.md"
 REPORT_DIR_ENV="${REPORT_DIR}" python3 - <<'PY' > "${SUMMARY_MD}"
 import json, os
 from pathlib import Path
 
 report_dir = Path(os.environ["REPORT_DIR_ENV"])
-print("# HopSearch-RL Complete Evaluation Report (ID & Zero-Shot OOD)\n")
+print("# HopSearch-RL Unified Evaluation Report (v2 Strict & Loose Metrics)\n")
 
-for split_key, split_title in [("id", "In-Distribution (HotpotQA + 15% Missing-Hop)"), ("ood", "Zero-Shot OOD (2WikiMultihopQA + 15% Missing-Hop)")]:
+for split_key, split_title in [("id", "In-Distribution (HotpotQA)"), ("ood", "Zero-Shot OOD (2WikiMultihopQA)")]:
     print(f"## {split_title}\n")
-    print("| Experiment / Paradigm | Ans EM | Ans F1 | Abstain F1 | Recovery Rate | Avg Turns | 1-Hop / 2-Hop / 3+-Hop | Doc Recall |")
-    print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    print("| Model :: Paradigm | Overall Strict EM | Overall Loose EM | Ans Strict EM | Valid Rate | Abstain F1 (S/L) | Avg Turns | Avg Ret Tokens | Zero-Search (Ans) |")
+    print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     for jf in sorted(report_dir.glob(f"*_{split_key}.json")):
         exp_prefix = jf.stem.replace(f"_{split_key}", "")
         data = json.loads(jf.read_text(encoding="utf-8"))
         for p_name, d in data.items():
-            hops = d.get("avg_turns_by_hop", {})
-            h_str = f"{hops.get('1_hop', '-')} / {hops.get('2_hop', '-')} / {hops.get('3plus_hop', '-')}"
-            rec = d.get("search_recovery_rate")
-            rec_str = f"{rec:.2%}" if rec is not None else "N/A"
-            doc_rec = d.get("supporting_doc_recall") or 0.0
+            ci = d.get("overall_strict_em_ci95", {})
+            ci_str = f" [{ci.get('ci95_low', 0):.3f}, {ci.get('ci95_high', 0):.3f}]" if ci else ""
             print(
-                f"| `{exp_prefix} :: {p_name}` | {d['answerable_em']:.4f} | {d['answerable_f1']:.4f} | "
-                f"{d['abstention_f1']:.4f} | {rec_str} | {d['avg_search_turns']:.2f} | {h_str} | {doc_rec:.4f} |"
+                f"| `{exp_prefix} :: {p_name}` | {d['overall_strict_em']:.4f}{ci_str} | "
+                f"{d['overall_loose_em']:.4f} | {d['answerable_em']:.4f} | {d['format_valid_rate']:.3f} | "
+                f"{d['abstention_f1']:.3f} / {d['abstention_loose_f1']:.3f} | "
+                f"{d['avg_search_turns']:.2f} | {d['avg_retrieved_tokens']:.1f} | "
+                f"{d['answerable_zero_search_rate']:.3f} |"
             )
     print("")
 PY
 
 cat "${SUMMARY_MD}"
-echo "=============================================================================="
-echo "All evaluations complete! Copy your resume numbers from:"
-echo "  -> ${SUMMARY_MD}"
-echo "Remember to download ${REPORT_DIR} and shut down your AutoDL instance to save money!"
-echo "=============================================================================="

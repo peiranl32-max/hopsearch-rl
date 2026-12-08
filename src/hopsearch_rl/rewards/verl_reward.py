@@ -52,5 +52,7 @@ def compute_score(
         "num_search_turns": float(breakdown.num_search_turns),
         "duplicate_queries": float(breakdown.duplicate_queries),
         "is_abstention": float(breakdown.is_abstention),
+        "answerable": float(breakdown.answerable),
+        "answerable_zero_search": float(breakdown.answerable and breakdown.num_search_turns == 0),
         "data_source": data_source,
     }
