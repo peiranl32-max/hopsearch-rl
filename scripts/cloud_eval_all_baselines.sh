@@ -49,6 +49,7 @@ eval_with_sglang() {
     --model-path "${serve_model_path}" \
     --host 127.0.0.1 \
     --port "${PORT}" \
+    --tool-call-parser qwen25 \
     --mem-fraction-static 0.65 \
     --log-level warning &
   local srv_pid=$!

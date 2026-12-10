@@ -33,7 +33,7 @@ python3 -m verl.trainer.main_ppo \
   data.train_files="${DATA_DIR}/train.parquet" \
   data.val_files="['${DATA_DIR}/val.parquet','${DATA_DIR}/test_ood.parquet']" \
   data.return_raw_chat=True \
-  data.seed="${SEED}" \
+  +data.seed="${SEED}" \
   data.train_batch_size=16 \
   data.max_prompt_length=1536 \
   data.max_response_length=3072 \
@@ -57,6 +57,7 @@ python3 -m verl.trainer.main_ppo \
   actor_rollout_ref.rollout.multi_turn.tool_config_path="${PROJECT_ROOT}/configs/search_tool_config.yaml" \
   custom_reward_function.path="${PROJECT_ROOT}/src/hopsearch_rl/rewards/verl_reward.py" \
   custom_reward_function.name=compute_score \
+  'actor_rollout_ref.actor.checkpoint.save_contents=[model]' \
   trainer.default_local_dir="${CKPT_DIR}" \
   trainer.n_gpus_per_node="${N_GPUS}" \
   trainer.nnodes=1 \

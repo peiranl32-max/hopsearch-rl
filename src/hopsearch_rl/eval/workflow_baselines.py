@@ -297,7 +297,11 @@ def _run_native_chat_tools_rollout(
     total_searches = 0
 
     for _ in range(max_turns + 1):
-        msg = llm.chat_with_tools(messages, tools=[SEARCH_TOOL_SCHEMA])
+        try:
+            msg = llm.chat_with_tools(messages, tools=[SEARCH_TOOL_SCHEMA])
+        except Exception as exc:  # noqa: BLE001
+            structured_turns.append({"role": "error", "content": str(exc)})
+            break
         content = (msg.get("content") or "").strip()
         tool_calls = msg.get("tool_calls") or []
         messages.append(msg)
@@ -314,11 +318,21 @@ def _run_native_chat_tools_rollout(
                     titles: tuple[str, ...] = ()
                 else:
                     raw_args = fn.get("arguments", "{}")
+                    q = ""
                     try:
-                        args = json.loads(raw_args) if isinstance(raw_args, str) else raw_args
-                        q = str(args.get("query", "")).strip()
+                        args: Any = raw_args
+                        for _ in range(4):
+                            if isinstance(args, str):
+                                args = json.loads(args)
+                            else:
+                                break
+                        if isinstance(args, dict):
+                            q = str(args.get("query", "")).strip()
+                            fn["arguments"] = json.dumps(args, ensure_ascii=False)
                     except Exception:  # noqa: BLE001
-                        q = ""
+                        m_q = re.search(r'"query"\s*:\s*"([^"]+)"', str(raw_args))
+                        if m_q:
+                            q = m_q.group(1).strip()
                     if not q or total_searches >= max_turns:
                         obs = "<information>Search rejected or max turns reached.</information>"
                         titles = ()

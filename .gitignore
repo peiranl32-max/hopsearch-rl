@@ -11,3 +11,7 @@ outputs/
 wandb/
 *.parquet
 *.index
+
+*.zip
+*.tar.gz
+

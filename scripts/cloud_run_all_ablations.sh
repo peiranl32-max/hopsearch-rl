@@ -25,6 +25,7 @@ python3 -m sglang.launch_server \
   --model-path "${MODEL_PATH}" \
   --host 127.0.0.1 \
   --port "${PORT}" \
+  --tool-call-parser qwen25 \
   --mem-fraction-static 0.65 \
   --log-level warning &
 SRV_PID=$!

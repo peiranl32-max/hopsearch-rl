@@ -26,6 +26,12 @@ class HopSearchTool(BaseTool):
     """Stateful trajectory-isolated search tool connecting `verl` rollouts to Retrieval Sandbox."""
 
     def __init__(self, config: dict[str, Any], tool_schema: Any = None) -> None:
+        if tool_schema is None:
+            from types import SimpleNamespace
+            tool_schema = SimpleNamespace(
+                function=SimpleNamespace(name="search"),
+                model_dump=lambda **_: {"type": "function", "function": {"name": "search"}},
+            )
         super().__init__(config, tool_schema)
         self.retrieval_url: str = config.get("retrieval_service_url", "http://127.0.0.1:8000/retrieve")
         self.topk: int = int(config.get("topk", 3))

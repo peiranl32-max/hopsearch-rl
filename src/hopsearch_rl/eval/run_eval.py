@@ -14,6 +14,7 @@ import argparse
 import json
 from pathlib import Path
 from typing import Any, Sequence
+import urllib.error
 import urllib.request
 
 from hopsearch_rl.data.mock_benchmark import build_mock_corpus_and_examples
@@ -53,8 +54,16 @@ class OpenAICompatibleGenerator:
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=90.0) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(req, timeout=90.0) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:  # noqa: BLE001
+                pass
+            raise RuntimeError(f"HTTP {exc.code} from {self.endpoint}: {detail}") from exc
 
     def generate(self, system_prompt: str, user_prompt: str, stop: Sequence[str] | None = None) -> str:
         body: dict[str, Any] = {

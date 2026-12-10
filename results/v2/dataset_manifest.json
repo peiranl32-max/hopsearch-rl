@@ -1,0 +1,60 @@
+{
+  "source": "huggingface",
+  "seed": 42,
+  "abstention_ratio": 0.15,
+  "audit_action": "exclude",
+  "freeze_info": {
+    "freeze_base_dir": "/root/autodl-tmp/hopsearch_workspace/data/hotpot_2wiki_v1",
+    "train_frozen_preserved": 4000,
+    "val_frozen_preserved": 300,
+    "val_appended": 700,
+    "ood_frozen_preserved": 300,
+    "ood_ids_verified_in_2wiki": 300
+  },
+  "corpus": {
+    "file": "corpus.jsonl",
+    "num_passages": 48226,
+    "sha256": "991e6f49310be3104f812c25e02e2af5b93b65deed72838e03a6ddd4621a9f4a"
+  },
+  "audit_report": {
+    "file": "audit_report.json",
+    "sha256": "3821b35e0cab19c9b07e6ff6062c6093d1958528b38749e2c28802c342cee728"
+  },
+  "splits": {
+    "train": {
+      "num_examples": 3528,
+      "num_answerable": 3400,
+      "num_unanswerable": 128,
+      "parquet_file": "train.parquet",
+      "sha256": "293ca9ede823331f86b3ef329cc98c208668ae3c40fa733d194cce69d601018e"
+    },
+    "val": {
+      "num_examples": 888,
+      "num_answerable": 850,
+      "num_unanswerable": 38,
+      "parquet_file": "val.parquet",
+      "sha256": "80f1dedb7435ce7b2c04eab761213ce58590aaf2b917817a61cd80392a84d737"
+    },
+    "test_ood": {
+      "num_examples": 264,
+      "num_answerable": 255,
+      "num_unanswerable": 9,
+      "parquet_file": "test_ood.parquet",
+      "sha256": "2f2638c6c0bae32e09e82b63845dc088cbe7fdd4ce4c734adc308b352fe8bdfd"
+    },
+    "paired_50_full": {
+      "num_examples": 50,
+      "num_answerable": 50,
+      "num_unanswerable": 0,
+      "parquet_file": "paired_50_full.parquet",
+      "sha256": "0002bf5808cd8e3275a06de373c5ad5327a1c6a7eb65ef6c2ea000ac96709eeb"
+    },
+    "paired_50_masked": {
+      "num_examples": 50,
+      "num_answerable": 0,
+      "num_unanswerable": 50,
+      "parquet_file": "paired_50_masked.parquet",
+      "sha256": "3318eae136e3acedb2883775a738a58757589bf0f5003f0e8d2e13c6fd64a587"
+    }
+  }
+}
