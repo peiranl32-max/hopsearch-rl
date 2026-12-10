@@ -1,6 +1,6 @@
 # HopSearch-RL
 
-**多跳检索决策与拒答校准的 Agentic RL 后训练框架（Multi-Turn Tool-Use RL with Gated Anti-Hacking Rewards）**
+**基于 GRPO 的多跳检索决策 Agentic RL 后训练框架（Multi-Turn Tool-Use RL）**
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![verl 0.5.0 + SGLang](https://img.shields.io/badge/RL%20Engine-verl%200.5.0%20%2B%20SGLang-orange.svg)](https://github.com/volcengine/verl)
@@ -10,6 +10,8 @@
 `HopSearch-RL` 是一个端到端的 **Agentic RL（智能体强化学习）** 后训练项目：基于 `Qwen2.5-3B-Instruct` 与 `verl 0.5.0 + SGLang` 训推一体引擎，通过在线多轮检索交互与 **GRPO** 优化策略权重，使 3B 模型在多跳问答（HotpotQA）及零样本跨域评测（2WikiMultihopQA）上自主决定**检索查询改写、多跳追问轮次与停止时机**。
 
 所有 v2 评测口径、宽松答案抽取规则与搜索坍缩判据均在云端实验启动前于 [`docs/preregistered_protocol.md`](docs/preregistered_protocol.md)（锁定提交 `0cf329f`）预注册并固定。
+
+**核心发现**：在受控四组奖励消融与双种子验证中，**逐次无条件扣分（`naive_all`）导致模型欠搜索并伴随 EM 显著下降，而仅扣除超额跳数（`naive_excess`）即可避免该退化**；答对门控（`gated`）作为可选设计项保留，但在当前设定下相对仅扣超额跳未检测到稳定的额外收益。
 
 ---
 
@@ -29,18 +31,18 @@
 | Base / `budget_matched_rag`（5×3 总预算对齐） | 12.27% `[10.14, 14.53]` | 13.18% | 18.13% | 47.75% | 5.35 / 1,188 | 2.27% `[0.76, 4.17]` | 3.03% | 6.70% |
 | Base / `multiturn_agent`（原生 tools） | 0.00% `[0.00, 0.00]` | 15.65% | 0.00% | 0.00% | 1.08 / 242 | 0.00% `[0.00, 0.00]` | 6.82% | 0.00% |
 | GRPO `no_step_penalty`（60 步，`seed=42`） | **44.59%** `[41.44, 47.86]` | 44.93% | 56.49% | 98.99% | 1.81 / 414 | 35.98% `[30.30, 41.67]` | 38.64% | 45.17% |
-| **HopSearch-RL `gated`（主方案，60 步，`seed=42`）** | **43.36%** `[40.09, 46.73]` | **43.92%** | **56.09%** | **97.86%** | **1.60 / 363** | **41.29%** `[35.23, 47.35]` | **41.67%** | **51.54%** |
+| **HopSearch-RL `gated`（60 步，`seed=42`）** | **43.36%** `[40.09, 46.73]` | **43.92%** | **56.09%** | **97.86%** | **1.60 / 363** | **41.29%** `[35.23, 47.35]` | **41.67%** | **51.54%** |
 
 **逐题配对 Bootstrap 差值（`HopSearch-RL gated` − 对照基线，95% CI）**：
-- vs. `budget_matched_rag`（总检索预算一致，15 篇）：ID **+31.08pp** `[+27.36, +34.46]`（Strict EM **3.53×**，Loose EM **+30.74pp**）；OOD **+39.02pp** `[+32.58, +44.70]`（**18.2×**），同时检索 Token 消耗减少 **69.4%**（`1,188 → 363`）。
-- vs. `Base multiturn_agent`：ID Strict EM **+43.36pp** `[+40.20, +46.51]`、Loose EM **+28.27pp** `[+24.77, +31.76]`；OOD Strict EM **+41.29pp** `[+34.85, +46.97]`、Loose EM **+34.85pp** `[+28.41, +41.29]`。
-- vs. `GRPO no_step_penalty`：ID Strict EM 统计持平（`-1.24pp [-4.05, +1.35]`），**检索轮数显著减少 11.6%（`-0.22` 轮，`[-0.26, -0.18]`）**、重复检索轨迹率下降 **65%**（`2.25% → 0.79%`）；零样本 OOD Strict EM 提升 **+5.30pp** `[+0.00, +10.61]`（`35.98% → 41.29%`）。
+- vs. `budget_matched_rag`（总检索预算一致，15 篇）：ID Strict EM **+31.08pp** `[+27.36, +34.46]`（Loose EM **+30.74pp** `[+27.03, +34.23]`）；OOD Strict EM **+39.02pp** `[+32.58, +44.70]`（Loose EM **+38.64pp** `[+31.82, +44.70]`），同时检索 Token 消耗减少 **69.4%**（`1,188 → 363`）。
+- vs. `Base multiturn_agent`（宽松口径，剥离未训练模型不遵守 `<answer>` 标签的格式差异）：ID Loose EM **+28.27pp** `[+24.77, +31.76]`；OOD Loose EM **+34.85pp** `[+28.41, +41.29]`。
+- vs. `GRPO no_step_penalty`：ID Strict EM 统计持平（`-1.24pp [-4.05, +1.35]`），ID 平均检索轮数减少 **11.6%**（`-0.22` 轮，`[-0.26, -0.18]`）。
 
 ---
 
 ### 2. 四组受控奖励消融与双种子复验（60 步 GRPO，全量 888 ID / 264 OOD）
 
-为严格检验“步数惩罚是否诱发搜索坍缩”并隔离“豁免必要跳数”与“答对门控”两个变量，我们在完全锁定超参数（`lr=1e-6`, `batch=16`, `rollout.n=8`, `kl_coef=0.001`, `verl 0.5.0`）下完整训练了 4 种奖励模式，并对 `naive_all` 与 `gated` 做了双随机种子（`seed=42` 与 `seed=123`）复验：
+为严格检验“步数惩罚是否诱发搜索坍缩”并隔离“仅扣超额跳”与“答对门控”两个变量，我们在完全锁定超参数（`lr=1e-6`, `batch=16`, `rollout.n=8`, `kl_coef=0.001`, `verl 0.5.0`）下完整训练了 4 种奖励模式，并对 `naive_all` 与 `gated` 做了双随机种子（`seed=42` 与 `seed=123`）复验：
 
 ![Controlled 4-Mode Reward Ablation](docs/assets/reward_ablation.png)
 
@@ -50,16 +52,16 @@
 | `naive_all`（每轮无条件扣 `0.05`） | 42 | 37.27% | 37.95% | **27.59%**（▼15.7pp） | **0.89** | 0.000 | **15.32%** | **23.86%**（▼13.3pp） |
 | `naive_all`（双种子复验） | 123 | 40.20% | 38.29% | **30.41%**（▼12.8pp） | **1.27** | 0.010 | **3.72%** | **24.62%**（▼12.5pp） |
 | `naive_excess`（无门控，仅扣超额跳） | 42 | 35.92% | 44.03% | **43.69%** | 1.51 | 0.025 | 0.00% | 34.47% |
-| **`gated`（答对门控，主方案）** | 42 | 40.54% | 41.78% | **41.33%** | **1.60** | **0.006** | 0.34% | **38.26%** |
-| **`gated`（双种子复验）** | 123 | 41.10% | 37.73% | **40.43%** | **1.64** | 0.023 | 0.00% | **33.71%** |
+| `gated`（答对门控，设计选项） | 42 | 40.54% | 41.78% | **41.33%** | **1.60** | 0.006 | 0.34% | **38.26%** |
+| `gated`（双种子复验） | 123 | 41.10% | 37.73% | **40.43%** | **1.64** | 0.023 | 0.00% | **33.71%** |
 
 > *上表取自 `verl` 原生 SGLang 多轮验证日志（`Step 0 / 20 / 40 / 60` 全量 888 ID / 264 OOD），6 组训练动力学曲线见下图。*
 
 ![GRPO 60-Step Online Training Dynamics](docs/assets/training_dynamics.png)
 
 **严格对照预注册判据的实验结论**：
-1. **坍缩判据核验**：按 [`docs/preregistered_protocol.md`](docs/preregistered_protocol.md) 预注册标准（需同时满足可答零搜索率持续 $\ge 35\%$ 且 EM 下降 $\ge 5.0\text{pp}$），在本设定（3B 模型、60 步训练）内 **`naive_all` 的零搜索率（`15.32%` / `3.72%`）尚未越过 35% 严格线**；但在 **两个随机种子（`42` 与 `123`）上均稳定复现了严重的欠搜索退化（早期坍缩趋势）**：平均检索轮数由 `2.5` 被压低至 `0.89 / 1.27`，导致 Step 60 ID EM 较 `no_step_penalty` 暴跌 **12.8–15.7 个百分点**，OOD EM 暴跌 **12.5–13.3 个百分点**。
-2. **变量隔离发现**：`naive_excess`（仅豁免必要跳数 `max(0, T - T_min)`、不加答对门控）同样避免了 `naive_all` 的欠搜索崩盘（ID EM `43.69%`），说明**豁免必要多跳检索是防崩盘的首要因素**；在此基础上引入**答对门控（`gated`）**，在统一后评测中进一步将重复查询率压低 **65%–80%**，显著减少 **11.6%** 检索轮数，并在 2Wiki 零样本 OOD 上取得全场最高 **41.29%** Strict EM（`+5.30pp` vs. `no_step_penalty`）。
+1. **坍缩判据核验**：按 [`docs/preregistered_protocol.md`](docs/preregistered_protocol.md) 预注册标准（需同时满足可答零搜索率持续 $\ge 35\%$ 且 EM 下降 $\ge 5.0\text{pp}$），**预注册判据未满足**（`naive_all` 在 60 步内的可答零搜索率为 `15.32%` / `3.72%`，未达到 35% 阈值）。**探索性发现是欠搜索加 EM 下降**：两个随机种子（`42` 与 `123`）下，`naive_all` 的平均检索轮数均被压低至 `0.89 / 1.27`，同期 Step 60 ID EM 较 `no_step_penalty` 下降 **12.8–15.7pp**，OOD EM 下降 **12.5–13.3pp**。
+2. **变量隔离结论**：**逐次扣分导致欠搜索，只扣超额跳就能避免**——`naive_excess`（无门控，仅对超出预期跳数的检索扣分 `max(0, T - T_min)`）在 `seed=42` 上即取得 `43.69%` ID EM 与 `1.51` 平均检索轮数，完全避免了 `naive_all` 的退化。**答对门控（`gated`）作为设计选项，在当前设定与双种子对比中未检测到相对 `naive_excess` 的额外收益**（`gated` 双种子 ID EM 为 `41.33% / 40.43%`，OOD EM 为 `38.26% / 33.71%`）。
 
 ---
 
@@ -67,26 +69,26 @@
 
 ### 1. 语料来源、规模与拒答样本泄露审计
 - **语料来源与难度边界**：检索库由 HotpotQA（`distractor` 分区）与 2WikiMultihopQA 题目自带上下文去重聚合构成，共 **`48,226` 段**（SHA-256 见 [`results/v2/dataset_manifest.json`](results/v2/dataset_manifest.json)）。相比全量 Wikipedia（约 2,100 万段），该语料信噪比更高、召回难度偏低，结果不可直接外推至千万级真实开放域检索库。
-- **数据冻结与审计排除**：完整保留 v1 的 300 条 HotpotQA `val` 与 300 条 2Wiki `test_ood` 样本 ID 后追加 700 条 `val`；对全部缺证据拒答样本执行标准答案泄露与二元 `yes/no` 审计（`audit_action=exclude`）：
-  - `train`：`4,000 → 3,528`（检查 600 条拒答样本，排除 **434** 条非屏蔽文档答案泄露 + **38** 条二元 `yes/no`，保留 **128** 条干净拒答，占训练集 `3.6%`）
-  - `val (ID)`：`1,000 → 888`（排除 **108** 条泄露 + **4** 条二元，保留 **38** 条干净拒答）
-  - `test_ood (OOD)`：`300 → 264`（排除 **33** 条泄露 + **3** 条二元，保留 **9** 条干净拒答）
+- **数据冻结与审计排除**：完整保留 v1 的 300 条 HotpotQA `val` 与 300 条 2Wiki `test_ood` 样本 ID 后追加 700 条 `val`；对全部缺证据样本执行标准答案泄露与二元 `yes/no` 审计（`audit_action=exclude`）：
+  - `train`：`4,000 → 3,528`（检查 600 条缺证据样本，排除 **434** 条非屏蔽文档答案泄露 + **38** 条二元 `yes/no`，保留 **128** 条干净缺证据样本，占训练集 `3.6%`）
+  - `val (ID)`：`1,000 → 888`（排除 **108** 条泄露 + **4** 条二元，保留 **38** 条干净缺证据样本）
+  - `test_ood (OOD)`：`300 → 264`（排除 **33** 条泄露 + **3** 条二元，保留 **9** 条干净缺证据样本）
 
-### 2. 缺证据配对测试（Paired-50）与 20 条失败归因
+### 2. 缺证据配对测试（Paired-50）与前 20 条失败归因
 在独立构造的 50 对同题对照集（`paired_50_full` 保留完整证据 vs. `paired_50_masked` 屏蔽最后一跳关键文档）上，`HopSearch-RL (gated)` 取得：
-- 完整证据答对率：**18 / 50（36.0%）**；缺失证据诚实拒答率：**5 / 50（10.0%）**；**完整答对且缺证据拒答的配对成功率：1 / 50（2.0%）**。
-- 在 888 条 ID 评测的随机前 20 条失败样本归因（详见 [`results/v2/trajectory_analysis_report.md`](results/v2/trajectory_analysis_report.md)）中：**18 条**为多跳推理或 BM25 未召回关键实体导致的错误、**1 条**为格式错误、**1 条**为宽松抽取可修复的格式边界错。
+- 完整证据答对率：**18 / 50（36.0%）**；缺失证据拒答率：**5 / 50（10.0%）**；**完整答对且缺证据拒答的配对成功率：1 / 50（2.0%）**。
+- 在 888 条 ID 评测的**前 20 条**失败样本归因（详见 [`results/v2/trajectory_analysis_report.md`](results/v2/trajectory_analysis_report.md)）中：**18 条**为多跳推理或 BM25 未召回关键实体导致的错误、**1 条**为格式错误、**1 条**为宽松抽取可修复的格式边界错。
 
 ---
 
 ## 三、 核心工程机制
 
 1. **多轮闭环工具调用与沙盒隔离**（[`src/hopsearch_rl/verl_ext/search_tool.py`](src/hopsearch_rl/verl_ext/search_tool.py), [`src/hopsearch_rl/retrieval/server.py`](src/hopsearch_rl/retrieval/server.py)）：
-   - 实现符合 `verl 0.5.0` `BaseTool` 协议的异步 `HopSearchTool`，按 `instance_id` 隔离每条 rollout 轨迹的 `withheld_titles`，确保同 batch 内正常样本与缺证据拒答样本互不干扰。
-2. **Observation Loss Masking 不变量验证**（[`scripts/verify_loss_masking.py`](scripts/verify_loss_masking.py), [`src/hopsearch_rl/protocol.py`](src/hopsearch_rl/protocol.py)）：
-   - 在线训练中由 `verl` 多轮框架负责对环境返回文档（`<tool_response>` / `<information>`）置 `response_mask = 0`，避免模型拟合检索到的 Wiki 文本；本项目提供独立的 token 级不变量验证脚本确认策略段 `mask=1`、环境观测段 `mask=0`。
-3. **答对门控奖励引擎**（[`src/hopsearch_rl/rewards/reward_engine.py`](src/hopsearch_rl/rewards/reward_engine.py)）：
-   $$R(\tau) = \underbrace{0.6\,\text{EM} + 0.4\,\text{F1}}_{R_{\text{ans}}} - \mathbb{I}[R_{\text{ans}} > 0.5] \cdot \lambda_{\text{step}} \max(0, T_{\text{search}} - T_{\min}) - \lambda_{\text{dup}} N_{\text{dup}}$$
+   - 实现符合 `verl 0.5.0` `BaseTool` 协议的异步 `HopSearchTool`，按 `instance_id` 隔离每条 rollout 轨迹的 `withheld_titles`，确保同 batch 内正常样本与缺证据样本互不干扰。
+2. **Observation Loss Masking 协议层单元测试**（[`scripts/verify_loss_masking.py`](scripts/verify_loss_masking.py), [`src/hopsearch_rl/protocol.py`](src/hopsearch_rl/protocol.py)）：
+   - 在线训练中由 `verl` 多轮框架负责对环境返回文档（`<tool_response>` / `<information>`）置 `response_mask = 0`，避免模型拟合检索到的环境文本；[`scripts/verify_loss_masking.py`](scripts/verify_loss_masking.py) 作为**协议层单元测试**校验本地掩码构造逻辑（策略段 `mask=1`、环境观测段 `mask=0`）。
+3. **可配置多模式奖励引擎**（[`src/hopsearch_rl/rewards/reward_engine.py`](src/hopsearch_rl/rewards/reward_engine.py)）：
+   $$R(\tau) = \underbrace{0.6\,\text{EM} + 0.4\,\text{F1}}_{R_{\text{ans}}} - P_{\text{step}}(T_{\text{search}}, T_{\min}, R_{\text{ans}}) - \lambda_{\text{dup}} N_{\text{dup}}$$
    内置 `no_step_penalty`、`naive_all`、`naive_excess`、`gated` 四种受控模式及全套单元测试。
 
 ---
@@ -94,8 +96,8 @@
 ## 四、 局限性与历史记录说明
 
 - **局限性**：
-  1. **拒答样本稀疏导致拒答召回偏低**：严格泄露审计排除 472 条脏样本后，训练集仅剩 `3.6%`（128/3,528）拒答样本，导致模型虽具备极强的多跳检索与问答能力（ID 43.4% / OOD 41.3%），但缺证据拒答召回率仍偏低（ID Abstention F1 `12.5%`，Paired-50 配对成功 `2.0%`）；后续可通过过采样干净拒答样本或两阶段拒答对齐改进。
-  2. **语料规模与训练步数**：48k distractor 语料显著易低于千万级全量 Wikipedia；单卡 A800 算力限制下仅训练 60 步，且仅对核心对照 `naive_all` 与 `gated` 完成了双种子（`42 / 123`）验证，`no_step_penalty` 与 `naive_excess` 为单种子。
+  1. **缺证据拒答能力不足（受限于样本稀疏）**：严格泄露审计排除 472 条脏样本后，训练集仅剩 `3.6%`（128/3,528）缺证据样本，导致模型虽具备较强的多跳检索与问答能力（ID 43.4% / OOD 41.3%），但缺证据拒答召回率明显偏低（ID Abstention F1 `12.5%`，Paired-50 配对成功 `1/50 = 2.0%`）；拒答能力在当前版本尚未收敛，后续需通过过采样干净缺证据样本或分阶段对齐改进。
+  2. **语料规模与训练步数**：48k distractor 语料显著易低于千万级全量 Wikipedia；单卡 A800 算力限制下仅训练 60 步，且仅对 `naive_all` 与 `gated` 完成了双种子（`42 / 123`）验证，`no_step_penalty` 与 `naive_excess` 为单种子。
   3. **DAPO 历史试跑说明**：v1 阶段曾尝试运行 DAPO，但经核查 `verl 0.5.0` 的 `main_ppo` 未注册 `algorithm.filter_groups` 且 KL/loss 聚合未与 GRPO 严格对齐，属**未受控变量**，依预注册协议已从 v2 主对比表中移除。
 
 ---
