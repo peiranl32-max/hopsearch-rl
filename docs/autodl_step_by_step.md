@@ -1,66 +1,48 @@
-# AutoDL 租卡训练“傻瓜式”五步操作手册
+# AutoDL 云端复现操作手册（v2 统一协议版）
 
-所有国内加速镜像、`/root/autodl-tmp` 数据盘挂载和评测汇总都已经写进 `scripts/` 里了，按下面 5 步走即可，绝不踩坑：
-
----
-
-### 第 1 步：在 AutoDL 网页租实例
-1. 打开 AutoDL 算力市场：
-   * **最省心推荐**：选 **1 张 `A800 (80GB)`** 或 **`H800 (80GB)`**（脚本里默认就是 `N_GPUS=1`）。
-   * **省钱备选**：选 **2 张 `RTX 4090 (24GB)`**（后面跑脚本时把 `N_GPUS=1` 改成 `N_GPUS=2` 即可）。
-2. **选择镜像**：切到「社区镜像」，搜索 **`verl`**，选一个带 **`verl + sglang`**（PyTorch 2.4/2.5/2.6）的镜像直接创建开机。
+所有国内加速镜像、`/root/autodl-tmp` 数据盘路由、冻结数据构建、受控四模式奖励消融与统一评测脚本均已封装在 `scripts/` 下，按以下 4 步即可完整复现 v2 实验。
 
 ---
 
-### 第 2 步：把 `hopsearch-rl` 传上去并一键初始化
-1. 你如果已经把本地项目 `git push` 到了自己的 GitHub：
-   在 AutoDL 的 JupyterLab 终端里运行：
-   ```bash
-   cd /root/autodl-tmp
-   git clone <你的GitHub仓库地址> hopsearch-rl
-   cd hopsearch-rl
-   ```
-   *(或者直接把桌面的 `hopsearch-rl` 压缩成 zip，拖进 JupyterLab 左侧 `/root/autodl-tmp/` 解压)*
-
-2. 执行一键初始化（自动配置国内镜像、跑 14 个单测、把 `Qwen2.5-3B-Instruct` 和 `HotpotQA + 2WikiMultihopQA` 下载构建到 `/root/autodl-tmp` 数据盘）：
-   ```bash
-   bash scripts/autodl_setup.sh
-   ```
+### 第 1 步：租用实例与镜像选择
+1. **GPU**：推荐 **1× A800 (80GB)** 或 **H800 (80GB)**（`N_GPUS=1`，免费 50GB 数据盘足够）。
+2. **镜像**：选择社区镜像 `verl-project/verl/Code-Agent-RL:v1`（预装 `verl 0.5.0`、`SGLang`、`conda` 环境 `code-agent-rl`）。
 
 ---
 
-### 第 3 步：跑 2 分钟冒烟测试（确保链路 100% 通畅再跑长任务）
+### 第 2 步：拉取仓库并构建冻结审计数据集
+```bash
+conda activate code-agent-rl
+unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
+cd /root/autodl-tmp
+git clone https://github.com/peiranl32-max/hopsearch-rl.git
+cd hopsearch-rl
+
+# 安装项目（不破坏容器内 PyTorch/SGLang/verl）、跑 21 条单测、构建 hotpot_2wiki_v2（含 SHA-256 与泄露审计）
+bash scripts/autodl_setup.sh
+```
+
+> **提示**：`scripts/cloud_train_grpo.sh` 已配置 `'actor_rollout_ref.actor.checkpoint.save_contents=[model]'` 与 `max_actor_ckpt_to_keep=1`，并在 `cloud_run_reward_ablation.sh` 合并权重后立即清理 FSDP 分片，避免 50GB 数据盘被优化器状态写满。
+
+---
+
+### 第 3 步：运行 5 步冒烟测试
 ```bash
 N_GPUS=1 bash scripts/cloud_smoke_test.sh
 ```
-只要看到 `step 5` 正常跑完退出，说明检索沙盒、SGLang 多轮采样和奖励函数已经完全打通！
+确认检索沙盒、SGLang 多轮交互与 `verl 0.5.0` 梯度更新在 5 步内跑通。
 
 ---
 
-### 第 4 步：跑正式训练与消融实验（建议放 `tmux` 里防网页断连）
-在终端先输入 `tmux new -s rl` 进入后台会话，然后依次跑：
-
+### 第 4 步：运行 v2 完整消融与统一评测（建议放 `tmux` 后台）
 ```bash
-# 1. 主实验：Multi-turn GRPO + 门控防作弊奖励（约 4~6 小时）
-N_GPUS=1 TOTAL_STEPS=180 bash scripts/cloud_train_grpo.sh
+# 单组受控消融（可选 REWARD_MODE: no_step_penalty | naive_all | naive_excess | gated）
+REWARD_MODE=naive_excess SEED=42 N_GPUS=1 TOTAL_STEPS=60 KEEP_MERGED_HF=0 \
+  bash scripts/cloud_run_reward_ablation.sh
 
-# 2. 算法进阶消融：Multi-turn DAPO（动态过滤零方差组 + Clip-Higher，约 5~6 小时）
-N_GPUS=1 TOTAL_STEPS=180 bash scripts/cloud_train_dapo.sh
-
-# 3. [可选加分项] 奖励消融：跑 60 步无条件步数惩罚，复现“搜索坍缩”反面教材曲线（约 1.5 小时）
-N_GPUS=1 TOTAL_STEPS=60 bash scripts/cloud_train_ablation_collapse.sh
+# 或一键串行运行全套（Base 5 范式 + 5 步冒烟 + 4 模式 seed=42 + naive_all/gated seed=123 + 轨迹分析）
+tmux new-session -d -s v2 \
+  'source /root/miniconda3/etc/profile.d/conda.sh && conda activate code-agent-rl && cd /root/autodl-tmp/hopsearch-rl && bash scripts/cloud_run_all_ablations.sh > /root/autodl-tmp/v2_suite.log 2>&1; shutdown -h now'
 ```
 
----
-
-### 第 5 步：一键生成“简历成绩单”并关机省钱！
-训练跑完后，直接执行：
-```bash
-bash scripts/cloud_eval_all_baselines.sh
-```
-它会自动：
-1. 把 `verl` 的分布式权重合并成标准 HuggingFace 模型；
-2. 依次对比 **原模型单轮 RAG**、**固定 3 路改写工作流 RAG**、**原模型多轮 Prompt**、**GRPO 模型**、**DAPO 模型** 在 **HotpotQA (ID)** 和 **2WikiMultihopQA (零样本 OOD)** 上的全部指标；
-3. 在 `/root/autodl-tmp/hopsearch_workspace/eval_reports/final_resume_report.md` 生成最终 Markdown 总表！
-
-把 `eval_reports` 文件夹下载回本地电脑后，**记得在 AutoDL 控制台点击「关机」停止计费**！
+跑完自动关机后，用无卡模式将 `/root/autodl-tmp/hopsearch_workspace/ablation_v2` 与 `hotpot_2wiki_v2/{manifest.json,audit_report.json}` 打包下载回本地即可。

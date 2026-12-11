@@ -1,0 +1,55 @@
+{
+  "multiturn_agent": {
+    "num_samples": 264,
+    "num_answerable": 255,
+    "num_unanswerable": 9,
+    "format_valid_rate": 0.8598,
+    "extraction_failed_rate": 0.0,
+    "mean_reward": 0.0278,
+    "overall_strict_em": 0.1742,
+    "overall_loose_em": 0.2008,
+    "overall_strict_f1": 0.2268,
+    "overall_loose_f1": 0.2533,
+    "overall_strict_em_ci95": {
+      "mean": 0.1742,
+      "ci95_low": 0.1288,
+      "ci95_high": 0.2235,
+      "n": 264,
+      "uncertainty_note": "Paired bootstrap 95% CI reflects evaluation-sample uncertainty only, not multi-seed training variance."
+    },
+    "overall_loose_em_ci95": {
+      "mean": 0.2008,
+      "ci95_low": 0.1515,
+      "ci95_high": 0.25,
+      "n": 264,
+      "uncertainty_note": "Paired bootstrap 95% CI reflects evaluation-sample uncertainty only, not multi-seed training variance."
+    },
+    "answerable_em": 0.1765,
+    "answerable_f1": 0.2308,
+    "answerable_loose_em": 0.2,
+    "answerable_loose_f1": 0.2544,
+    "answerable_zero_search_rate": 0.0902,
+    "abstention_precision": 0.037,
+    "abstention_recall": 0.1111,
+    "abstention_f1": 0.0556,
+    "abstention_loose_precision": 0.0426,
+    "abstention_loose_recall": 0.2222,
+    "abstention_loose_f1": 0.0714,
+    "avg_search_turns": 0.9091,
+    "avg_retrieved_tokens": 203.47,
+    "duplicate_query_trajectory_rate": 0.0,
+    "supporting_doc_recall": 0.4539,
+    "search_recovery_rate": 0.0,
+    "avg_turns_by_hop": {
+      "2_hop": 0.8981,
+      "3plus_hop": 0.9583
+    },
+    "em_by_dataset": {
+      "2wikimultihop_ood": 0.1742
+    },
+    "loose_em_by_dataset": {
+      "2wikimultihop_ood": 0.2008
+    },
+    "uncertainty_note": "Paired bootstrap 95% CI reflects evaluation-sample uncertainty only, not multi-seed training variance."
+  }
+}

@@ -1,24 +1,26 @@
-# HopSearch-RL 实验设计与面试核心要点指南
+# HopSearch-RL 实验设计与面试核心要点指南（v2 对齐版）
 
-本文档梳理本项目的**实验对照矩阵**、**奖励函数消融设计**以及**面试高频追问的标准拆解**。
+本文档梳理本项目的 **v2 统一对照矩阵**、**受控四模式奖励消融设计**以及**面试高频追问拆解**，结论与 [`README.md`](../README.md) 及预注册协议 [`docs/preregistered_protocol.md`](preregistered_protocol.md) 保持完全一致。
 
 ---
 
-## 一、 核心对照实验矩阵（Ablation Matrix）
+## 一、 v2 核心对照实验矩阵（Ablation Matrix）
 
-在云端完成训练后，使用同一套 `val.parquet`（HotpotQA 分布内，含 15% 缺跳样本）和 `test_ood.parquet`（2WikiMultihopQA 零样本分布外，含 15% 缺跳样本）产出以下对比表：
+在统一检索参数（`topk=3`, `max_doc_chars=1200`, `max_context_chars=12000`）与冻结审计数据集（HotpotQA ID `n=888`、2WikiMultihopQA Zero-Shot OOD `n=264`）下，各实验组设计与实测结果如下：
 
-| 实验组 | 范式分类 | 训练方式 | ID Answerable EM / F1 | OOD Answerable EM / F1 | Abstention F1 | Avg Turns (1-hop / 2+-hop) | Search Recovery Rate |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **B0: Direct CoT** | 无检索基线 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 极低 | `0.0 / 0.0` | N/A |
-| **B1: Single-turn RAG** | 静态单轮检索 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 记录实测值 | `1.0 / 1.0` | `0.0%` |
-| **B2: Fixed 3-Query Workflow RAG** | 静态多查询改写工作流 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 记录实测值 | `3.0 / 3.0`（固定开销） | `0.0%`（无闭环纠错） |
-| **B3: Prompted Multi-turn Agent** | 零训练多轮交互 | Qwen2.5-3B-Instruct | 记录实测值 | 记录实测值 | 记录实测值 | 记录实测值 | 较低（易重复搜原词） |
-| **R1: Multi-turn RL (Naive Step Penalty)** | 奖励消融组 | GRPO (`naive_step_penalty`) | 退化（坍缩风险） | 退化 | 低 | 迅速跌向 `0` | 低 |
-| **R2: Multi-turn RL (Proposed Gated)** | 主实验组 | **GRPO (`gated_anti_hacking`)** | **显著提升** | **显著提升** | **高** | **按需分化 (`~1.1 / ~2.3`)** | **显著提升** |
-| **R3: Multi-turn DAPO (Proposed + Dynamic)** | 算法进阶组 | **DAPO (`filter_groups + clip_high`)** | **最优** | **最优** | **最优** | **按需分化** | **最高** |
+| 实验组 | 范式 / 模式 | 随机种子 | 核心观察（详见 `README.md` 与 `results/v2/`） |
+| :--- | :--- | :---: | :--- |
+| **B0: `direct_cot`** | 0 检索闭卷推理 | - | ID `6.08%` / OOD `1.52%`（验证 3B 参数记忆上限） |
+| **B1: `single_turn_rag`** | 静态单轮检索（1×3） | - | ID `11.49%` / OOD `1.14%`（单轮无法跨跳召回桥接实体） |
+| **B2: `fixed_rewrite_rag`** | 静态 3 路改写（3×3） | - | ID `12.73%` / OOD `2.27%` |
+| **B3: `budget_matched_rag`** | 静态 5 路预算对齐（5×3） | - | ID `12.27%` / OOD `2.27%`（1,188 检索 Token，无闭环改写） |
+| **B4: `multiturn_agent` (Base)** | 零训练多轮原生 tools | - | ID Loose `15.65%` / OOD Loose `6.82%`（未训练不遵循 `<answer>` 标签） |
+| **A0: `no_step_penalty`** | GRPO（步数惩罚为 0） | `42` | `verl` Step 60: ID `43.24%` (1.84 轮) / OOD `37.12%`；干净后评测 ID `44.59%` / OOD `35.98%` |
+| **A1: `naive_all`** | GRPO（每轮无条件扣 `0.05`） | `42`, `123` | **探索性发现**：双种子均出现严重欠搜索与 EM 下降（ID `27.59% / 30.41%`，轮数压至 `0.89 / 1.27`；预注册 35% 零搜索判据未满足） |
+| **A2: `naive_excess`** | GRPO（无门控，仅扣超额跳） | `42` | `verl` Step 60: ID `43.69%` (1.51 轮) / OOD `34.47%`（**只扣超额跳即可避免欠搜索退化**） |
+| **A3: `gated`（设计选项）** | GRPO（答对门控 + 超额跳） | `42`, `123` | `verl` Step 60: ID `41.33% / 40.43%` (1.60 / 1.64 轮)，OOD `38.26% / 33.71%`（相对 `naive_excess` 未检测到额外收益） |
 
-> **注**：`R1`（无条件步数惩罚组）只需跑 50～60 步即可清晰观测到 `avg_search_turns` 快速下跌的 **Search Collapse（搜索坍缩）**曲线，是一张极具说服力的论文级消融图！
+> **关于 DAPO 的说明**：v1 阶段曾试跑 DAPO，但经核查 `verl 0.5.0` 的 `main_ppo` 未注册 `algorithm.filter_groups` 且 KL/loss 聚合与 GRPO 未对齐，属未受控变量，依预注册协议不纳入 v2 主对比矩阵。
 
 ---
 
@@ -27,28 +29,25 @@
 以本项目内置测试题为例：
 > *"At which institution did the chief instrument architect of the 2021 Project Helios atmospheric lidar array earn her doctorate?"*
 
-1. **静态工作流 RAG（`Fixed 3-Query Workflow RAG`）的盲区**：
-   在第 0 轮还没看到任何文档时，无论改写模型怎么发散 3 个子查询，它都**不可能知道首席架构师叫 `Dr. Mira Vance`**，因此第 2 跳文档《Dr. Mira Vance》永远无法在第一波并行检索中被高置信召回；同时还容易被同名干扰项《Project Helios (Solar Drone)》误导。
+1. **静态工作流 RAG（即使与多轮总预算对齐的 `budget_matched_rag`）的盲区**：
+   在第 0 轮尚未看到任何文档时，无论改写多少个并行子查询，模型都无法获知桥接实体 `Dr. Mira Vance`，因此第 2 跳文档很难在首波并行召回中命中；同时易受同名干扰项误导。
 2. **闭环多步策略（`HopSearch-RL`）的优势**：
-   * **Turn 1**：搜索 `Project Helios atmospheric lidar array chief instrument architect` $\rightarrow$ 区分出 2021 大气激光雷达项目，从观测中提取出桥接实体 **`Dr. Mira Vance`**；
-   * **Turn 2**：根据 Turn 1 观测动态生成新查询 `Dr. Mira Vance doctorate institution` $\rightarrow$ 精准命中 **`Tartu Observatory`**；
-   * **Turn 3**：证据链闭合，输出 `<answer>Tartu Observatory</answer>`。
+   - **Turn 1**：搜索 `Project Helios atmospheric lidar array chief instrument architect` → 提取桥接实体 `Dr. Mira Vance`；
+   - **Turn 2**：基于第 1 轮观测动态生成 `Dr. Mira Vance doctorate institution` → 命中 `Tartu Observatory`；
+   - **Turn 3**：证据链闭合，输出 `<answer>Tartu Observatory</answer>`。
 
 ---
 
 ## 三、 面试高频追问拆解
 
-### Q1：你在多轮 Agentic RL 训练中是怎么处理环境返回的文档 Token 的？如果不 Mask 会发生什么？
-* **回答要点**（对应代码 `src/hopsearch_rl/protocol.py` 中的 `build_token_loss_mask`）：
-  在拼接后的多轮序列中，外部检索器注入的 `<information>...</information>` 并非策略模型 $p_\theta$ 采样的动作。如果直接对整条序列算 Policy Gradient 或 KL 散度，检索文档中的生僻词会产生极大的异常 log-prob 比率，迫使模型参数去拟合维基百科文本分布而非优化推理与查询动作，导致训练迅速发散。因此必须严格保证环境观测区间 `loss_mask = 0`，仅对 `<think>`、`<search>`、`<answer>` 区间置 `loss_mask = 1`。
+### Q1：多轮 Agentic RL 中如何处理环境返回的文档 Token？
+- 在线训练由 `verl` 多轮框架负责对环境返回文档（`<tool_response>` / `<information>`）置 `response_mask = 0`，避免策略梯度和 KL 散度拟合检索到的外部文本分布；本项目在 `src/hopsearch_rl/protocol.py` 与 `scripts/verify_loss_masking.py` 中提供了协议层单元测试以验证本地掩码构造逻辑。
 
-### Q2：你们设计奖励函数时踩过什么坑？为什么不能直接用 `EM - 0.05 * turns`？
-* **回答要点**（对应代码 `src/hopsearch_rl/rewards/reward_engine.py`）：
-  踩过两个典型的 Reward Hacking 坑：
-  1. **搜索坍缩（Search Collapse）**：训练初期 `3B` 模型对 2～3 跳题目的回答准确率较低（大部分采样 `EM = 0`）。如果无条件扣除 `-0.05 * turns`，搜 3 次没答对得 `-0.15`，而第 1 轮不调搜索直接瞎蒙得 `0.0`。组内相对优势 $\hat{A}_i$ 会强烈奖励“0 搜索瞎猜”的轨迹，几十步内模型就彻底停止调用工具了。解决办法是用指示函数 $\mathbb{I}[R_{\text{ans}} > 0.5]$ 做门控——**先学会做对，再在做对的轨迹内部比拼谁用的轮数更少**；同时用无条件的**重复查询惩罚（Jaccard $\ge 0.85$）**防止无效死循环。
-  2. **懒惰拒答（Lazy Abstention）**：加入 15% 缺证据样本后，如果只要在缺证据题上输出 `INSUFFICIENT_EVIDENCE` 就给 `+1.0`，模型遇到长难句可能连检索都不调直接猜“缺证据”。因此我们在奖励逻辑中强制要求 `num_search_turns >= 1` 才能获得诚实拒答正奖励，第 0 轮盲目拒答直接判 `-0.5`。
+### Q2：奖励消融到底验证出了什么？门控（`gated`）还有必要吗？
+- **诚实、基于实测的回答**：我们在 4 组受控消融 + 双种子中发现：
+  1. 逐次无条件扣分（`naive_all`）虽然在 60 步内未触及预注册的 35% 零搜索阈值，但双种子均稳定出现了欠搜索（平均轮数掉到 `0.89 / 1.27`）和 EM 下降（`-12.8pp` 到 `-15.7pp`）；
+  2. 仅扣除超出预期跳数的惩罚（`naive_excess`）就已经完全避免了这一退化（ID `43.69%`，1.51 轮）；
+  3. 答对门控（`gated`）作为可选设计项保留，但在当前 3B / 60 步设定下相对 `naive_excess` 未检测到额外收益。
 
-### Q3：为什么做了 GRPO 和 DAPO 的对比？DAPO 在多步搜索里具体解决了什么问题？
-* **回答要点**（对应脚本 `scripts/cloud_train_dapo.sh` 与诊断函数 `compute_zero_variance_group_ratio`）：
-  1. **零方差组梯度饥饿**：多跳难题在初期常出现 $G=8$ 条采样全错（奖励全 `0`），简单单跳题在后期常出现 8 条全对（奖励全 `1`），导致组内标准差为 `0`、优势全为 `0`，有效 Batch Size 大幅缩水。DAPO 的 `filter_groups` 动态采样只保留组内有奖励差异的轨迹组，显著提高了每步梯度更新的有效信息密度。
-  2. **维持改写探索多样性**：标准 PPO/GRPO 对称裁剪 $\epsilon=0.2$ 会限制低概率但高回报的新颖 Query 改写 token 被快速提权，导致策略熵过早下降。将上界放宽至 `clip_ratio_high=0.28`（Clip-Higher）让模型在训练中后期仍保有换词重搜（Query Recovery）的探索能力。
+### Q3：为什么缺证据拒答（Paired-50）目前成功率很低？
+- 我们在数据冻结时做了严格的答案泄露审计，排除了训练集中 472 条“屏蔽文档后答案仍出现在非屏蔽文档中”或二元 `yes/no` 的脏样本，导致训练集最终仅剩 `3.6%`（128 / 3,528）干净缺证据样本。在极度稀疏的负样本比例下，60 步 GRPO 优先优化了占 96.4% 的可答样本，因此拒答召回率尚未收敛（Paired-50 `1/50`），这是明确的后续改进方向（如对干净拒答样本过采样或两阶段对齐）。

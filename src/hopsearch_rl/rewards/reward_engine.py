@@ -1,16 +1,19 @@
-"""Hierarchical Gated Anti-Hacking Reward Engine for Multi-turn Search Agents.
+"""Configurable Multi-Mode Reward Engine for Multi-turn Search Agents.
 
-Addresses four concrete failure modes in naive Agentic RL reward functions:
-1. Empty-shell format hacking: Valid XML/tool tags receive 0 bonus on their own; invalid format gets `-1.0`.
-2. Search Collapse under unconditional step penalties: Penalizing search turns when `R_ans == 0` teaches early
-   policies to guess immediately with 0 searches (`0.0 > -3 * 0.05`). Gating step cost by `I[R_ans > threshold]`
-   preserves multi-step exploration early while compressing redundant hops once accurate.
-3. Infinite / repetitive query loops: Duplicate or near-duplicate queries (`Jaccard >= 0.85`) are penalized
+Supports controlled ablation across four step-penalty modes (`no_step_penalty`, `naive_all`,
+`naive_excess`, and `gated` — with legacy aliases `naive_step_penalty` and `gated_anti_hacking`):
+1. Format validity: Valid XML/tool tags receive 0 bonus on their own; invalid format gets `-1.0`.
+2. Step-cost ablations:
+   - `no_step_penalty`: zero step cost.
+   - `naive_all`: unconditional `-lambda_step * T_search` on every search turn.
+   - `naive_excess`: unconditional `-lambda_step * max(0, T_search - T_min)` only on excess hops.
+   - `gated` (optional design choice): applies excess-hop cost only when `R_ans > threshold`.
+3. Repetitive query penalty: Duplicate or near-duplicate queries (`Jaccard >= 0.85`) are penalized
    unconditionally (`-lambda_dup * N_dup`).
-4. Hallucination vs Lazy Abstention on missing-evidence samples:
-   - Fabricating an answer when key evidence is missing gets `-0.5`.
-   - Outputting `INSUFFICIENT_EVIDENCE` WITHOUT searching at least once ("lazy abstention") gets `-0.5`.
-   - Searching to verify corpus coverage and then honestly abstaining gets `+1.0`.
+4. Missing-evidence rewards:
+   - Answering when key evidence is missing gets `-0.5`.
+   - Outputting `INSUFFICIENT_EVIDENCE` without searching (`num_search_turns == 0`) gets `-0.5`.
+   - Searching to verify corpus coverage and then outputting `INSUFFICIENT_EVIDENCE` gets `+1.0`.
 """
 
 from __future__ import annotations

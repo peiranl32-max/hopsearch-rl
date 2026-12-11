@@ -1,0 +1,1454 @@
+{
+  "train": {
+    "action": "exclude",
+    "total_examples_input": 4000,
+    "total_examples_output": 3528,
+    "total_unanswerable_checked": 600,
+    "leaked_count": 434,
+    "binary_yes_no_count": 38,
+    "flagged_total": 472,
+    "clean_unanswerable_kept": 128,
+    "flagged_samples": [
+      {
+        "sample_id": "5adfa059554299025d62a2f8_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Jack and Sarah",
+        "matched_answer": "Richard E. Grant"
+      },
+      {
+        "sample_id": "5a78c8f955429974737f7887_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Marcy Playground (album)",
+        "matched_answer": "Marcy Playground"
+      },
+      {
+        "sample_id": "5ae07ee155429945ae959384_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Robert Baldock",
+        "matched_answer": "Robert Baldock"
+      },
+      {
+        "sample_id": "5ac43d195542995c82c4ad05_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Manchester United F.C.",
+        "matched_answer": "England"
+      },
+      {
+        "sample_id": "5ae0c55e55429945ae959449_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The End of Time (Doctor Who)",
+        "matched_answer": "David Tennant"
+      },
+      {
+        "sample_id": "5adc39d3554299438c868d7f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Speak and Destroy (Escanaba Firing Line album)",
+        "matched_answer": "rock band"
+      },
+      {
+        "sample_id": "5ab77a275542995dae37e932_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "5ae150f45542990adbacf74b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Cape Fear (1962 film)",
+        "matched_answer": "April 12, 1962"
+      },
+      {
+        "sample_id": "5abc222a55429959677d6a20_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Olympique de Marseille (women)",
+        "matched_answer": "French"
+      },
+      {
+        "sample_id": "5adf32f75542993a75d2641c_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Robert Paul Smith",
+        "matched_answer": "1977"
+      },
+      {
+        "sample_id": "5a90783355429916514e74d0_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Spring Point Ledge Light",
+        "matched_answer": "Southern Maine Community College"
+      },
+      {
+        "sample_id": "5a7baa0e55429927d897c012_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Berliner (doughnut)",
+        "matched_answer": "Yeast"
+      },
+      {
+        "sample_id": "5ab5063d5542990594ba9cd4_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Stranger Things",
+        "matched_answer": "the Duffer Brothers"
+      },
+      {
+        "sample_id": "5a8cb17a554299240d9c21e0_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Moonlight Mile (film)",
+        "matched_answer": "Brad Silberling"
+      },
+      {
+        "sample_id": "5ae6047a55429929b0807a5a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Journey: The Very Best of Donna Summer",
+        "matched_answer": "1970s"
+      },
+      {
+        "sample_id": "5a83cf5d5542996488c2e4e1_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Norbert (dog)",
+        "matched_answer": "Cairn Terrier"
+      },
+      {
+        "sample_id": "5ab1eb87554299449642c804_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Hussein Ishaish",
+        "matched_answer": "Tony Yoka"
+      },
+      {
+        "sample_id": "5a8ffd015542995651fb5095_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "List of surviving de Havilland Mosquitos",
+        "matched_answer": "Second World War"
+      },
+      {
+        "sample_id": "5a7a13385542990783324e32_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Sonic Rush Adventure",
+        "matched_answer": "Sega"
+      },
+      {
+        "sample_id": "5ae4d9ba5542990ba0bbb176_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Mustang (military officer)",
+        "matched_answer": "Reserve officer"
+      },
+      {
+        "sample_id": "5a79f4325542990198eaf01a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Anne Byrne (actress)",
+        "matched_answer": "1978"
+      },
+      {
+        "sample_id": "5ae40b8355429970de88d8b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Cadillac Escalade",
+        "matched_answer": "Arlington, Texas"
+      },
+      {
+        "sample_id": "5a83cda15542992ef85e236a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "National Government (1935–1937)",
+        "matched_answer": "Stanley Baldwin"
+      },
+      {
+        "sample_id": "5ac51d335542994611c8b3ab_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Local H's Awesome Mix Tape 2",
+        "matched_answer": "Team"
+      },
+      {
+        "sample_id": "5a77c6765542997042120b2f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Housesitter",
+        "matched_answer": "Steve Martin"
+      },
+      {
+        "sample_id": "5ae0f9c455429920d5234258_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Guy Sigsworth",
+        "matched_answer": "Eric Whitacre"
+      },
+      {
+        "sample_id": "5a7b60e35542992d025e6838_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "1998 UEFA Super Cup",
+        "matched_answer": "Gus Poyet"
+      },
+      {
+        "sample_id": "5ae744085542991bbc9761cb_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Innokenty Smoktunovsky",
+        "matched_answer": "a Hero of Socialist Labour"
+      },
+      {
+        "sample_id": "5a72217455429971e9dc92b2_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Ilha da Queimada Grande",
+        "matched_answer": "Ilha da Queimada Grande"
+      },
+      {
+        "sample_id": "5a79354255429970f5fffe72_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "John Riccitiello",
+        "matched_answer": "American"
+      },
+      {
+        "sample_id": "5ac400da5542997ea680c9ad_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Jadoo (1951 film)",
+        "matched_answer": "Naushad"
+      },
+      {
+        "sample_id": "5a735dc355429901807db006_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Pokémon: Arceus and the Jewel of Life",
+        "matched_answer": "2009"
+      },
+      {
+        "sample_id": "5a7e895c55429949594199f9_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Fantasia (1940 film)",
+        "matched_answer": "Fantasia"
+      },
+      {
+        "sample_id": "5abbbf895542992ccd8e7f83_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Styal",
+        "matched_answer": "England"
+      },
+      {
+        "sample_id": "5ac40e1f5542997ea680c9c1_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Buffalo Springfield",
+        "matched_answer": "For What It's Worth"
+      },
+      {
+        "sample_id": "5ab7f8d2554299366779407a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Lauren London",
+        "matched_answer": "Kiera Whitaker"
+      },
+      {
+        "sample_id": "5a8ca8305542996e8ac88b08_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Sarah Bettens",
+        "matched_answer": "Sarah Bettens"
+      },
+      {
+        "sample_id": "5a7cb2e55542990527d55504_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Ammonium perchlorate",
+        "matched_answer": "Ammonium perchlorate"
+      },
+      {
+        "sample_id": "5ab99eb5554299753720f83c_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Nobody Runs Forever",
+        "matched_answer": "film"
+      },
+      {
+        "sample_id": "5abae7dc5542996cc5e49ef8_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Kihikihi",
+        "matched_answer": "Hamilton"
+      },
+      {
+        "sample_id": "5ae7c3685542993210983f3b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Esther González",
+        "matched_answer": "Spain"
+      },
+      {
+        "sample_id": "5a844e3f55429933447460cb_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Rock the Bells",
+        "matched_answer": "Rock the Bells"
+      },
+      {
+        "sample_id": "5a8718a155429960ec39b73a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Quinn Norton",
+        "matched_answer": "hacker culture"
+      },
+      {
+        "sample_id": "5ade01c05542997545bbbe00_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "no"
+      },
+      {
+        "sample_id": "5a7a1d705542990198eaf08b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Armies of Bohemond of Taranto",
+        "matched_answer": "Bohemond I of Antioch"
+      },
+      {
+        "sample_id": "5ae0dfa65542993d6555ec77_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "John Lok",
+        "matched_answer": "John Locke"
+      },
+      {
+        "sample_id": "5ab8ecf45542991b5579f044_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Karl Kahr",
+        "matched_answer": "Austrian"
+      },
+      {
+        "sample_id": "5ae607ac55429929b0807a77_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Durban Qalandars",
+        "matched_answer": "Lahore Qalandars"
+      },
+      {
+        "sample_id": "5abac7075542996cc5e49e90_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Mega Powers",
+        "matched_answer": "The Mega Powers"
+      },
+      {
+        "sample_id": "5ac2ef035542990b17b154c3_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Park So-yeon (singer)",
+        "matched_answer": "singer"
+      },
+      {
+        "sample_id": "5a8f44d25542992414482a26_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Joey Hishon",
+        "matched_answer": "Luleå HF"
+      },
+      {
+        "sample_id": "5adeae4255429939a52fe94f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Heaven (1987 film)",
+        "matched_answer": "1987"
+      },
+      {
+        "sample_id": "5a7ed1755542994959419a7a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Monster Butler",
+        "matched_answer": "Archibald Hall"
+      },
+      {
+        "sample_id": "5ab7efb45542991d322237cb_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Texas Tech Red Raiders football",
+        "matched_answer": "the Big 12 Conference"
+      },
+      {
+        "sample_id": "5a90cb2755429916514e757b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Taylor Swift videography",
+        "matched_answer": "You Belong with Me"
+      },
+      {
+        "sample_id": "5a78b457554299148911f950_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Tom Hamilton (American football)",
+        "matched_answer": "The United States Naval Academy"
+      },
+      {
+        "sample_id": "5adce85a5542992c1e3a2499_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Tony Eggleton",
+        "matched_answer": "Anthony \"Tony\" Eggleton"
+      },
+      {
+        "sample_id": "5add2e0f5542992c1e3a255a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "J. Buck's",
+        "matched_answer": "Joe Buck"
+      },
+      {
+        "sample_id": "5ab6aeec554299110f219a4a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Trent Reznor",
+        "matched_answer": "Trent Reznor"
+      },
+      {
+        "sample_id": "5ae65f135542996d980e7b23_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Wheelwright, Massachusetts",
+        "matched_answer": "United States"
+      },
+      {
+        "sample_id": "5abd06f9554299700f9d796b_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "no"
+      },
+      {
+        "sample_id": "5a77c0205542997042120b16_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Cavaliers–Warriors rivalry",
+        "matched_answer": "Deron Williams"
+      },
+      {
+        "sample_id": "5ae4738655429913cc20446b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Around the World in 80 Days (video game)",
+        "matched_answer": "Around the World in 80 Days"
+      },
+      {
+        "sample_id": "5abffcf5554299012d1db555_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Goddess (2013 film)",
+        "matched_answer": "Mark Lamprell"
+      },
+      {
+        "sample_id": "5ab9986255429970cfb8eb56_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Joe Kennedy III",
+        "matched_answer": "Massachusetts"
+      },
+      {
+        "sample_id": "5a7aef6755429931da12c980_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Michael Halsey",
+        "matched_answer": "2017"
+      },
+      {
+        "sample_id": "5adc4eb35542996e685252f7_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Tom Martinez",
+        "matched_answer": "Bill Walsh"
+      },
+      {
+        "sample_id": "5a7bd1f7554299294a54ab12_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Random phase approximation",
+        "matched_answer": "David Bohm"
+      },
+      {
+        "sample_id": "5ac4b63b5542996feb3fe936_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Thomas Meehan (writer)",
+        "matched_answer": "Thomas Meehan"
+      },
+      {
+        "sample_id": "5a83ad565542990548d0b21b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Irène Némirovsky",
+        "matched_answer": "Irène Némirovsky"
+      },
+      {
+        "sample_id": "5a73cc9055429905862fe0c2_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Pyotr Novikov",
+        "matched_answer": "mathematician"
+      },
+      {
+        "sample_id": "5a7e656655429934daa2fc19_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "no"
+      },
+      {
+        "sample_id": "5a83b6bd5542990548d0b225_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "John Andrew Rice",
+        "matched_answer": "Asheville, North Carolina"
+      },
+      {
+        "sample_id": "5abc6b0d554299700f9d78ba_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "TV Dinners (album)",
+        "matched_answer": "films"
+      },
+      {
+        "sample_id": "5a7c75d855429935c91b51c5_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Liliomfi",
+        "matched_answer": "Károly Makk"
+      },
+      {
+        "sample_id": "5a79e070554299029c4b5f7e_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Duquesne Gardens",
+        "matched_answer": "Pennsylvania"
+      },
+      {
+        "sample_id": "5ae6157d5542996de7b71b3b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Konkomba people",
+        "matched_answer": "Ghana"
+      },
+      {
+        "sample_id": "5a8b5d2955429950cd6afcd3_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Fazoli's",
+        "matched_answer": "Fazoli's"
+      },
+      {
+        "sample_id": "5a7ca39f55429907fabeefdc_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Raffles Hotel, Perth",
+        "matched_answer": "2002"
+      },
+      {
+        "sample_id": "5ae4012f5542995dadf242c5_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Millennium Dance Complex",
+        "matched_answer": "Complex"
+      },
+      {
+        "sample_id": "5ae3580e5542992f92d8229c_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Delineator",
+        "matched_answer": "magazine"
+      },
+      {
+        "sample_id": "5a86f53f554299211dda2b6a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Monster (2016 TV series)",
+        "matched_answer": "MBC"
+      },
+      {
+        "sample_id": "5a7a264f5542996c55b2dd25_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "If I Could Turn Back Time",
+        "matched_answer": "nineteenth"
+      },
+      {
+        "sample_id": "5a77b3b15542997042120aee_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Giovanni Claudio Pasquini",
+        "matched_answer": "Giovanni Claudio Pasquini"
+      },
+      {
+        "sample_id": "5adbf2d255429944faac23c8_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Serena (novel)",
+        "matched_answer": "Ron Rash"
+      },
+      {
+        "sample_id": "5a7c4ec55542990527d5548a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "PSR B1919+21",
+        "matched_answer": "Jocelyn Bell Burnell"
+      },
+      {
+        "sample_id": "5a726a495542991f9a20c46e_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Bombay the Hard Way: Guns, Cars and Sitars",
+        "matched_answer": "Anandji Virji Shah"
+      },
+      {
+        "sample_id": "5adc328d55429944faac2455_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Winter Was Hard",
+        "matched_answer": "Winter Was Hard"
+      },
+      {
+        "sample_id": "5a761372554299109176e644_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Stone Soup (magazine)",
+        "matched_answer": "Stone Soup"
+      },
+      {
+        "sample_id": "5a8c35f15542995e66a47557_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Jingle All the Way",
+        "matched_answer": "Jake Lloyd"
+      },
+      {
+        "sample_id": "5ab2749d554299449642c8ad_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Gainsborough station group",
+        "matched_answer": "England"
+      },
+      {
+        "sample_id": "5abbafb755429931dba144ab_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Loop (band)",
+        "matched_answer": "English rock band"
+      },
+      {
+        "sample_id": "5a8a582a5542995153361372_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "William Gurstelle",
+        "matched_answer": "Make"
+      },
+      {
+        "sample_id": "5a77c61855429967ab105287_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Enemies of Women",
+        "matched_answer": "Alan Crosland"
+      },
+      {
+        "sample_id": "5a7de8fa5542995f4f4022f9_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Brian O'Nolan",
+        "matched_answer": "Brian O'Nolan"
+      },
+      {
+        "sample_id": "5abca2725542996583600467_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Love (Ai Otsuka)",
+        "matched_answer": "November"
+      },
+      {
+        "sample_id": "5ab5f156554299637185c62c_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Kim Joo-hyuk",
+        "matched_answer": "My Wife Got Married"
+      },
+      {
+        "sample_id": "5a88da6a5542993b751ca886_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Josh Freeman",
+        "matched_answer": "Minnesota Vikings"
+      },
+      {
+        "sample_id": "5ae05bd055429945ae959344_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "No. 130 Helicopter Unit, IAF",
+        "matched_answer": "Mil Mi-17"
+      },
+      {
+        "sample_id": "5a8635b1554299211dda2aad_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Nikolai Podgorny",
+        "matched_answer": "1965"
+      }
+    ]
+  },
+  "val": {
+    "action": "exclude",
+    "total_examples_input": 1000,
+    "total_examples_output": 888,
+    "total_unanswerable_checked": 150,
+    "leaked_count": 108,
+    "binary_yes_no_count": 4,
+    "flagged_total": 112,
+    "clean_unanswerable_kept": 38,
+    "flagged_samples": [
+      {
+        "sample_id": "5ae4d8475542993aec5ec0e0_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Otello (1986 film)",
+        "matched_answer": "Giuseppe Verdi"
+      },
+      {
+        "sample_id": "5a7e618155429949594199b0_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "New York State Route 9R",
+        "matched_answer": "Albany"
+      },
+      {
+        "sample_id": "5a8789115542994846c1cd9a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Imran Khan (Pakistani actor)",
+        "matched_answer": "Pollywood"
+      },
+      {
+        "sample_id": "5a828c8355429966c78a6a50_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Kaiser Ventures",
+        "matched_answer": "Henry J. Kaiser"
+      },
+      {
+        "sample_id": "5a78c7db55429974737f7882_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Penelope (2006 film)",
+        "matched_answer": "Christina Ricci"
+      },
+      {
+        "sample_id": "5ab412da5542996a3a969f15_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Albert, 12th Prince of Thurn and Taxis",
+        "matched_answer": "eight"
+      },
+      {
+        "sample_id": "5adff2aa554299603e4183d0_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Markus Feehily",
+        "matched_answer": "songwriter"
+      },
+      {
+        "sample_id": "5adc126f5542996e685252c5_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Alice River, Queensland",
+        "matched_answer": "Victoria"
+      },
+      {
+        "sample_id": "5ae70369554299572ea54683_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "List of World War I flying aces from Hungary",
+        "matched_answer": "1918"
+      },
+      {
+        "sample_id": "5a83438955429966c78a6b61_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "KWPW",
+        "matched_answer": "Bill McCutcheon"
+      },
+      {
+        "sample_id": "5abc3c545542993a06baf89f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Codex Escalada",
+        "matched_answer": "Mexico"
+      },
+      {
+        "sample_id": "5a89d26b5542992e4fca83d1_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Leo Harris",
+        "matched_answer": "Donald Duck"
+      },
+      {
+        "sample_id": "5a7b5aff55429931da12ca6d_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "University Visvesvaraya College of Engineering",
+        "matched_answer": "Bangalore University"
+      },
+      {
+        "sample_id": "5a78d06355429974737f78b4_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "ArsenalFanTV",
+        "matched_answer": "YouTube"
+      },
+      {
+        "sample_id": "5a82d71555429966c78a6a94_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "5ab72a025542992aa3b8c7b8_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "A Summer in the Cage",
+        "matched_answer": "documentary"
+      },
+      {
+        "sample_id": "5a89ec7b5542992e4fca8483_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "A Car-Tune Portrait",
+        "matched_answer": "Hungarian Rhapsody No. 2"
+      },
+      {
+        "sample_id": "5ade15a45542997545bbbe46_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "5a8db348554299068b959dc2_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Vivendi",
+        "matched_answer": "Vivendi S.A."
+      },
+      {
+        "sample_id": "5ab5fddb554299110f2199af_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Wrigley Field",
+        "matched_answer": "Chicago, Illinois"
+      },
+      {
+        "sample_id": "5add98985542990dbb2f7e82_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Moses Harman",
+        "matched_answer": "American schoolteacher and publisher"
+      },
+      {
+        "sample_id": "5a8fb65d5542997ba9cb32fa_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Starfaring",
+        "matched_answer": "Flying Buffalo"
+      },
+      {
+        "sample_id": "5ae791ef55429952e35ea979_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Gameel Al-Batouti",
+        "matched_answer": "February"
+      },
+      {
+        "sample_id": "5a8de7c65542995085b37353_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Opel",
+        "matched_answer": "General Motors"
+      },
+      {
+        "sample_id": "5adcdf455542994ed6169c11_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Hawker Hurricane PZ865",
+        "matched_answer": "Royal Air Force"
+      },
+      {
+        "sample_id": "5ae202f2554299234fd0438d_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Hndrxx",
+        "matched_answer": "The Weeknd"
+      },
+      {
+        "sample_id": "5a75e67d5542992db9473709_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Battle of White Plains",
+        "matched_answer": "New York and New Jersey campaign"
+      },
+      {
+        "sample_id": "5a7cc9db55429907fabef036_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Devorah Adler",
+        "matched_answer": "2008"
+      },
+      {
+        "sample_id": "5ae74eeb5542991bbc9761e1_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Ecopack",
+        "matched_answer": "PET"
+      },
+      {
+        "sample_id": "5a81e107554299676cceb12a_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Sixth Sense",
+        "matched_answer": "M. Night Shyamalan"
+      },
+      {
+        "sample_id": "5a8c2adc554299240d9c20a9_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "1984 Oklahoma Sooners football team",
+        "matched_answer": "the Oklahoma Sooners"
+      },
+      {
+        "sample_id": "5a901d6c5542995651fb50bd_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Noori",
+        "matched_answer": "Noori"
+      },
+      {
+        "sample_id": "5aded04755429975fa854fa7_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "2007 New England Patriots videotaping controversy",
+        "matched_answer": "2007 New England Patriots"
+      },
+      {
+        "sample_id": "5abacac45542996cc5e49e94_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Belmont, Lyme Regis",
+        "matched_answer": "West Dorset, South West England."
+      },
+      {
+        "sample_id": "5ae1dac95542997283cd229b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Death of Osama bin Laden",
+        "matched_answer": "SEAL Team Six"
+      },
+      {
+        "sample_id": "5abe67ae5542991f6610616b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Dover, New Hampshire",
+        "matched_answer": "Seacoast Region"
+      },
+      {
+        "sample_id": "5a7732dc55429972597f149b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Geet (1944 film)",
+        "matched_answer": "Geet or The Song"
+      },
+      {
+        "sample_id": "5a8319b255429940e5e1a960_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Simpsons Theme",
+        "matched_answer": "Danny Elfman"
+      },
+      {
+        "sample_id": "5ab9ddef5542994dbf019875_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "5ade38d8554299728e26c680_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Alemannic German",
+        "matched_answer": "Germanic"
+      },
+      {
+        "sample_id": "5ae0945d55429906c02daadd_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Anne of Ingleside",
+        "matched_answer": "Lucy Maud Montgomery"
+      },
+      {
+        "sample_id": "5ae135fb55429920d523431f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Safe Harbor (TV series)",
+        "matched_answer": "WB Television Network"
+      },
+      {
+        "sample_id": "5a762cf0554299109176e6a4_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Bertalan Farkas",
+        "matched_answer": "Bertalan Farkas"
+      },
+      {
+        "sample_id": "5a8888e35542997e5c09a5f6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Bryant Bulldogs men's lacrosse",
+        "matched_answer": "Smithfield, Rhode Island"
+      },
+      {
+        "sample_id": "5ae629215542995703ce8b34_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "UFC Fight Night: Miocic vs. Hunt",
+        "matched_answer": "Adelaide"
+      },
+      {
+        "sample_id": "5ab1e36d554299449642c7f9_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "5ab859a955429934fafe6d7b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Back to Mono (1958–1969)",
+        "matched_answer": "Phil Spector"
+      },
+      {
+        "sample_id": "5ae12f16554299422ee9961f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Pusher (1996 film)",
+        "matched_answer": "Nicolas Winding Refn"
+      },
+      {
+        "sample_id": "5a76b56d554299373536017b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Herald Square",
+        "matched_answer": "Manhattan"
+      },
+      {
+        "sample_id": "5a712beb5542994082a3e61c_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Little Fugitive (2006 film)",
+        "matched_answer": "Peter Dinklage"
+      },
+      {
+        "sample_id": "5ac3dfee554299204fd21eab_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Keitarō Urashima",
+        "matched_answer": "Love Hina"
+      },
+      {
+        "sample_id": "5ae505d355429908b63264e4_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Marco de la O",
+        "matched_answer": "Univision"
+      },
+      {
+        "sample_id": "5ab8261655429934fafe6cf1_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Banca di Credito Popolare di Torre del Greco",
+        "matched_answer": "Naples"
+      },
+      {
+        "sample_id": "5ade25ed5542997c77aded70_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Russia–United Kingdom relations",
+        "matched_answer": "the Cold War (1947–91)"
+      },
+      {
+        "sample_id": "5a7561495542992db947364e_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Phulwa Khamkar",
+        "matched_answer": "Julie 2"
+      },
+      {
+        "sample_id": "5a7a919455429941d65f26b5_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Talk That Talk",
+        "matched_answer": "Loud"
+      },
+      {
+        "sample_id": "5ae368715542991a06ce99bd_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Pelican Point Power Station",
+        "matched_answer": "Adelaide"
+      },
+      {
+        "sample_id": "5ac1a3fa5542991316484b7d_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Gallery of flags of dependent territories",
+        "matched_answer": "the flags"
+      },
+      {
+        "sample_id": "5ab6b13b554299710c8d1f3f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Aéroport Charles de Gaulle 2 TGV",
+        "matched_answer": "in France, as well as to Belgium"
+      },
+      {
+        "sample_id": "5ac448185542995c82c4ad1b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "NBA 2K16",
+        "matched_answer": "James Harden"
+      },
+      {
+        "sample_id": "5ae1b2b9554299422ee99684_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Robert Digges Wimberly Connor",
+        "matched_answer": "Robert Digges Wimberly Connor"
+      },
+      {
+        "sample_id": "5ab5d2fe554299488d4d9a3e_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Managing the Details of an Undertaking",
+        "matched_answer": "rock"
+      },
+      {
+        "sample_id": "5ab9c292554299131ca423f5_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Van Diemen's Land (film)",
+        "matched_answer": "Van Diemen's Land"
+      },
+      {
+        "sample_id": "5ac0223f5542992a796dec9f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Bill Hopke",
+        "matched_answer": "1909 Cuban-American Major League Clubs Series"
+      },
+      {
+        "sample_id": "5a72f0e25542991f9a20c5cf_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Amybeth McNulty",
+        "matched_answer": "Anne"
+      },
+      {
+        "sample_id": "5a7af1a955429931da12c98f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Distaghil Sar",
+        "matched_answer": "Distaghil Sar"
+      },
+      {
+        "sample_id": "5ae5366e5542990ba0bbb22b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Æthelweard (historian)",
+        "matched_answer": "Anglo-Saxon Chronicle"
+      },
+      {
+        "sample_id": "5addd41b5542990dbb2f7e94_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "An Inconvenient Sequel: Truth to Power",
+        "matched_answer": "Vice President"
+      },
+      {
+        "sample_id": "5a794f8155429970f5fffe95_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Poco: The Songs of Richie Furay",
+        "matched_answer": "\"Richie\" Furay"
+      },
+      {
+        "sample_id": "5a88a8f4554299206df2b320_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Battle of Fredericksburg",
+        "matched_answer": "Battle of Fredericksburg"
+      },
+      {
+        "sample_id": "5a76e88555429972597f13f4_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Patrick Tatten",
+        "matched_answer": "The Soloist"
+      },
+      {
+        "sample_id": "5a89e95c5542992e4fca8474_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Javier Frana",
+        "matched_answer": "tennis player"
+      },
+      {
+        "sample_id": "5abba17a5542992ccd8e7f60_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Toyota Fortuner",
+        "matched_answer": "Toyota Hilux"
+      },
+      {
+        "sample_id": "5a7148005542994082a3e759_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "David Gregory (physician)",
+        "matched_answer": "Kinnairdy Castle"
+      },
+      {
+        "sample_id": "5a78d38455429970f5fffd94_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Justin Smith (milliner)",
+        "matched_answer": "Angelina Jolie"
+      },
+      {
+        "sample_id": "5a7f95685542995d8a8ddeaa_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Werner Daehn",
+        "matched_answer": "German"
+      },
+      {
+        "sample_id": "5ae2098e5542997f29b3c21b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Pluto (Disney)",
+        "matched_answer": "duck"
+      },
+      {
+        "sample_id": "5a8effb55542997ba9cb317f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Nardole",
+        "matched_answer": "Matt Lucas"
+      },
+      {
+        "sample_id": "5a77984d5542992a6e59df14_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Henry Moore (biographer)",
+        "matched_answer": "minister"
+      },
+      {
+        "sample_id": "5a8a06c35542992d82986e57_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Double Crossed",
+        "matched_answer": "Double Crossed"
+      },
+      {
+        "sample_id": "5ae356045542990afbd1e10d_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Matt Toeaina",
+        "matched_answer": "He is from Pago Pago, American Samoa and played college football at Oregon."
+      },
+      {
+        "sample_id": "5a7c6753554299683c1c62f9_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Lion Heart (album)",
+        "matched_answer": "Girls' Generation"
+      },
+      {
+        "sample_id": "5a84c0765542991dd0999dd9_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Red (Taylor Swift album)",
+        "matched_answer": "Gary Lightbody"
+      },
+      {
+        "sample_id": "5ae5fd395542996de7b71ab3_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Albany Glassworks Site",
+        "matched_answer": "2 acre"
+      },
+      {
+        "sample_id": "5ab5f372554299488d4d9a60_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "La jolie fille de Perth",
+        "matched_answer": "La jolie fille de Perth \"(The Fair Maid of Perth)\" is an opera in four acts"
+      },
+      {
+        "sample_id": "5ab8420555429919ba4e2290_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Luis Laso de la Vega",
+        "matched_answer": "Roman Catholicism"
+      },
+      {
+        "sample_id": "5abde4ed5542991f66106097_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Bessie Bardot",
+        "matched_answer": "Bardot"
+      },
+      {
+        "sample_id": "5adfd22255429906c02daa4f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "White Bear Theatre",
+        "matched_answer": "Tamzin Outhwaite"
+      },
+      {
+        "sample_id": "5a716ec85542994082a3e82d_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Guest (film)",
+        "matched_answer": "You're Next"
+      },
+      {
+        "sample_id": "5ab926bc554299131ca42285_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Román González (boxer)",
+        "matched_answer": "win world titles in four weight classes"
+      },
+      {
+        "sample_id": "5ae4bbf05542995ad6573e32_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Michele Landis Dauber",
+        "matched_answer": "People v. Turner"
+      },
+      {
+        "sample_id": "5a7fac0055429969796c1b1b_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Tobacconist",
+        "matched_answer": "wooden Indian"
+      },
+      {
+        "sample_id": "5a74af7e55429916b01641d2_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Johan Leysen",
+        "matched_answer": "Johan Leysen"
+      },
+      {
+        "sample_id": "5a8463545542990548d0b2a3_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Jean Baptiste Androuet du Cerceau",
+        "matched_answer": "supervisor of the royal works"
+      },
+      {
+        "sample_id": "5a77e9c055429949eeb29fa6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Bodyguard (2011 Hindi film)",
+        "matched_answer": "Bodyguard"
+      },
+      {
+        "sample_id": "5a732aa055429901807daf9f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "1976 Democratic National Convention",
+        "matched_answer": "1976"
+      },
+      {
+        "sample_id": "5ae22b8d554299234fd0440f_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "IFFHS World's Best Goalkeeper",
+        "matched_answer": "World's Best Goalkeeper"
+      },
+      {
+        "sample_id": "5a7b2144554299042af8f6f7_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Charles E. Harwood",
+        "matched_answer": "Charlestown, Massachusetts"
+      },
+      {
+        "sample_id": "5abf08985542997719eab625_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Magic Dirt (US Version)",
+        "matched_answer": "Magic Dirt"
+      },
+      {
+        "sample_id": "5ae7a5f05542993210983ece_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "We'll Be Coming Back",
+        "matched_answer": "fourth"
+      }
+    ]
+  },
+  "test_ood": {
+    "action": "exclude",
+    "total_examples_input": 300,
+    "total_examples_output": 264,
+    "total_unanswerable_checked": 45,
+    "leaked_count": 33,
+    "binary_yes_no_count": 3,
+    "flagged_total": 36,
+    "clean_unanswerable_kept": 9,
+    "flagged_samples": [
+      {
+        "sample_id": "93922fcc086b11ebbd5fac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Innocents with Dirty Hands",
+        "matched_answer": "Innocents With Dirty Hands"
+      },
+      {
+        "sample_id": "9aa497b808d511ebbd98ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Jesse James at Bay",
+        "matched_answer": "Jesse James At Bay"
+      },
+      {
+        "sample_id": "cb035c3c0bdc11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "2014 Texas Tech Red Raiders football team",
+        "matched_answer": "Lubbock, Texas"
+      },
+      {
+        "sample_id": "0f96e4d4098711ebbdb0ac1f6bf848b6_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "60eae5f20bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Frederick II Eugene, Duke of Württemberg",
+        "matched_answer": "Stuttgart"
+      },
+      {
+        "sample_id": "29ad127608e211ebbda3ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "El Pisito",
+        "matched_answer": "El Pisito"
+      },
+      {
+        "sample_id": "457464300bdc11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Jerzy Skolimowski",
+        "matched_answer": "Łódź"
+      },
+      {
+        "sample_id": "c46c8f6e0bdd11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Philip Jeremiah Schuyler",
+        "matched_answer": "Albany"
+      },
+      {
+        "sample_id": "2cfcf5500bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Christian Ulrich II, Duke of Württemberg-Wilhelminenort",
+        "matched_answer": "Stuttgart"
+      },
+      {
+        "sample_id": "48226e7008e611ebbda5ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Mukat Behari Lal Bhargava",
+        "matched_answer": "Mukat Behari Lal Bhargava"
+      },
+      {
+        "sample_id": "a9443bd6089211ebbd73ac1f6bf848b6_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "431e147c0bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Joseph J. Sullivan (vaudeville)",
+        "matched_answer": "New York"
+      },
+      {
+        "sample_id": "92d74cd20bb011ebab90acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "John VI, Prince of Anhalt-Zerbst",
+        "matched_answer": "John VI, Prince of Anhalt-Zerbst"
+      },
+      {
+        "sample_id": "a7b156020bdd11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Leeds, North Dakota",
+        "matched_answer": "Leeds"
+      },
+      {
+        "sample_id": "ea897033084e11ebbd56ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Marie Agba-Otikpo",
+        "matched_answer": "Marie Agba-Otikpo"
+      },
+      {
+        "sample_id": "565d21740bdc11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Majdanek concentration camp",
+        "matched_answer": "Lublin"
+      },
+      {
+        "sample_id": "0f104449087311ebbd66ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Adnen Helali",
+        "matched_answer": "Adnen Helali"
+      },
+      {
+        "sample_id": "2a84a2920bdd11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "The Two Orphans (1933 film)",
+        "matched_answer": "Renée Saint-Cyr"
+      },
+      {
+        "sample_id": "401770340bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Amalie Auguste of Bavaria",
+        "matched_answer": "Munich"
+      },
+      {
+        "sample_id": "7b05f278087911ebbd67ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Down the Road Again",
+        "matched_answer": "Down The Road Again"
+      },
+      {
+        "sample_id": "3a238506088611ebbd6dac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Josser on the Farm",
+        "matched_answer": "Josser On The Farm"
+      },
+      {
+        "sample_id": "56d1bac2089711ebbd76ac1f6bf848b6_abstain",
+        "reason": "binary_yes_no_answer",
+        "matched_title": null,
+        "matched_answer": "yes"
+      },
+      {
+        "sample_id": "5f5897fe0baf11ebab90acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Poles in Moldova",
+        "matched_answer": "Stanisław Leszczyński"
+      },
+      {
+        "sample_id": "97ce7fc0084a11ebbd56ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Nell's Eugenic Wedding",
+        "matched_answer": "Nell'S Eugenic Wedding"
+      },
+      {
+        "sample_id": "965aebbc0bdc11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Nayelly Hernández",
+        "matched_answer": "English"
+      },
+      {
+        "sample_id": "464cfa460bd911eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Brooklyn Film Festival",
+        "matched_answer": "Brooklyn"
+      },
+      {
+        "sample_id": "b0dd21c00bdd11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Sean Hill (scientist)",
+        "matched_answer": "École polytechnique fédérale de Lausanne"
+      },
+      {
+        "sample_id": "cba6db080bd911eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "My Country (film)",
+        "matched_answer": "Australia"
+      },
+      {
+        "sample_id": "fd19f801086411ebbd5eac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Heinz in the Moon",
+        "matched_answer": "Heinz In The Moon"
+      },
+      {
+        "sample_id": "5839dbac0bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Russ Columbo",
+        "matched_answer": "American"
+      },
+      {
+        "sample_id": "d54b7450087a11ebbd67ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Göran Silfverhielm",
+        "matched_answer": "Göran Silfverhielm"
+      },
+      {
+        "sample_id": "3ca2596e0bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Karl Jacob",
+        "matched_answer": "American"
+      },
+      {
+        "sample_id": "e9f4198d085411ebbd59ac1f6bf848b6_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Aanai",
+        "matched_answer": "Ek Ajnabee"
+      },
+      {
+        "sample_id": "a88c568a0bdd11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Percy Pitt (footballer)",
+        "matched_answer": "30 June 1968"
+      },
+      {
+        "sample_id": "62c96c7c0bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "John Calvin Coolidge Sr.",
+        "matched_answer": "Plymouth"
+      },
+      {
+        "sample_id": "31df8b0a0bde11eba7f7acde48001122_abstain",
+        "reason": "answer_leaked_in_non_withheld_doc",
+        "matched_title": "Jersey City, New Jersey",
+        "matched_answer": "Jersey City"
+      }
+    ]
+  }
+}
